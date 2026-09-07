@@ -6,6 +6,8 @@
   **10 000 défis • 6 modes de jeu • 10 rangs • cœur du jeu hors ligne**
 
   <p>Un quiz Dragon Ball en français, pensé comme une progression de combattant plutôt qu’une simple succession de QCM.</p>
+
+  **[Jouer en ligne](https://feuille2cedric.github.io/dragon-ball/)**
 </div>
 
 ---
