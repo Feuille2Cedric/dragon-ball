@@ -4,15 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#071b3d">
-  <meta name="description" content="Dragon Quiz — 10 000 questions sur tout l'univers Dragon Ball.">
+  <meta name="description" content="Dragon Quiz — quiz Dragon Ball écrit à la main, La Route du Saiyan, Capsule Memory et quatre mini-jeux.">
   <title>Dragon Quiz — Le défi ultime</title>
   <link rel="icon" href="assets/dragon-ball-flat.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2">
-  <link rel="stylesheet" href="gameplay.css?v=22">
-  <link rel="stylesheet" href="polish.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=20261209">
+  <link rel="stylesheet" href="gameplay.css?v=20261209">
+  <link rel="stylesheet" href="polish.css?v=20261209">
+  <link rel="stylesheet" href="arcade.css?v=20261209">
+  <link rel="stylesheet" href="games/radar.css?v=20261209">
+  <link rel="stylesheet" href="games/beam.css?v=20261209">
+  <link rel="stylesheet" href="games/chamber.css?v=20261209">
+  <link rel="stylesheet" href="games/budokai.css?v=20261209">
 </head>
 <body>
   <div class="sky" aria-hidden="true"><span class="star s1"></span><span class="star s2"></span><span class="star s3"></span></div>
@@ -32,38 +37,19 @@
       <div class="hero-copy">
         <p class="eyebrow">LE DÉFI ULTIME</p>
         <h1>TESTE TON <span>KI</span></h1>
-        <p>10 000 questions à travers Dragon Ball, Z, GT, Super, les films et bien plus.</p>
+        <p id="heroText">Des centaines de questions écrites à la main sur Dragon Ball, Z, Super et GT — plus quatre mini-jeux pour faire exploser ton Ki.</p>
       </div>
 
       <div class="mode-grid">
         <button class="mode-card main-mode" data-mode="classic">
           <span class="orb"><img src="assets/dragon-ball-flat.svg" alt="Boule de cristal à quatre étoiles"></span>
-          <span class="mode-text"><small>10 QUESTIONS EXACTEMENT</small><strong>LA ROUTE DU SAIYAN</strong><em>Le quiz pur avec bonus et univers personnalisés</em></span>
+          <span class="mode-text"><small>DE 5 À 50 QUESTIONS</small><strong>LA ROUTE DU SAIYAN</strong><em>Le quiz pur avec bonus et univers personnalisés</em></span>
           <span class="arrow">›</span>
         </button>
-        <button class="mode-card" data-mode="speed">
-          <span class="mode-icon">⚡</span>
-          <span class="mode-text"><small>DUELS ÉCLAIR À 2 CHOIX</small><strong>KAIOKEN RUSH</strong><em>Fais monter le Kaioken avant la fin du temps</em></span>
-          <span class="arrow">›</span>
-        </button>
-        <button class="mode-card" data-mode="survival">
-          <span class="mode-icon">♥</span>
-          <span class="mode-text"><small>12 ADVERSAIRES • CHOIX TACTIQUES</small><strong>TOURNOI DU POUVOIR</strong><em>Attaque, équilibre ou clairvoyance avant chaque duel</em></span>
-          <span class="arrow">›</span>
-        </button>
-        <button class="mode-card" data-mode="daily">
-          <span class="mode-icon">◉</span>
-          <span class="mode-text"><small>7 BOULES • DIFFICULTÉ ASCENDANTE</small><strong>SHENRON DU JOUR</strong><em>Le même parcours quotidien jusqu’au niveau impossible</em></span>
-          <span class="arrow">›</span>
-        </button>
-        <button class="mode-card special-mode" data-mode="truefalse">
-          <span class="mode-icon">⚖️</span>
-          <span class="mode-text"><small>15 AFFIRMATIONS • 3 ERREURS MAXIMUM</small><strong>SCOUTER VRAI / FAUX</strong><em>Valide ou rejette les analyses du Scouter</em></span>
-          <span class="arrow">›</span>
-        </button>
+        <!-- Les cartes des jeux arcade (window.QUIZ_GAMES) sont insérées ici par app.js, triées par « order ». -->
         <button class="mode-card special-mode" data-mode="memory">
           <span class="mode-icon">🧠</span>
-          <span class="mode-text"><small>JEU DE MÉMOIRE</small><strong>CAPSULE MEMORY</strong><em>Associe chaque indice à sa réponse</em></span>
+          <span class="mode-text"><small>JEU DE MÉMOIRE 1V1</small><strong>CAPSULE MEMORY</strong><em>Associe chaque indice à sa réponse</em></span>
           <span class="arrow">›</span>
         </button>
       </div>
@@ -74,7 +60,7 @@
         <div><b id="rankStat">Terrien</b><span>RANG</span></div>
       </div>
       <div class="rank-progress"><div><span id="rankLevel">RANG 1 • TERRIEN</span><b id="rankProgressText">0 / 500 XP</b></div><div class="rank-track"><i id="rankProgressBar"></i></div><small id="rankNext">Prochain rang : Disciple de Kamé Sennin</small></div>
-      <button class="leaderboard-link" id="leaderboardButton"><span>🏆</span><b>CLASSEMENT ROUTE DU SAIYAN</b><small>Voir le Top 10 local</small><i>›</i></button>
+      <button class="leaderboard-link" id="leaderboardButton"><span>🏆</span><b id="leaderboardButtonLabel">CLASSEMENT ROUTE DU SAIYAN</b><small>Voir le Top 10 local</small><i>›</i></button>
     </section>
 
     <section id="leaderboardScreen" class="screen leaderboard-screen">
@@ -148,7 +134,7 @@
     <section id="memoryScreen" class="screen memory-screen">
       <div class="game-head">
         <button class="icon-btn quit-btn" id="memoryQuitButton" aria-label="Quitter">✕</button>
-        <div class="progress-wrap"><div class="progress-meta"><span>CAPSULE MEMORY</span><span id="memoryMoves">0 COUP</span></div><div class="progress"><i id="memoryProgress"></i></div></div>
+        <div class="progress-wrap"><div class="progress-meta"><span id="memoryLabel">CAPSULE MEMORY</span><span id="memoryMoves">0 COUP</span></div><div class="progress"><i id="memoryProgress"></i></div></div>
         <div class="timer" id="memoryTimer">0s</div>
       </div>
       <div class="mode-objective" id="memoryObjective">Retourne deux cartes et associe chaque indice Dragon Ball à sa réponse.</div>
@@ -158,6 +144,16 @@
         <div class="duelist" id="playerTwo"><span>JOUEUR 2</span><b id="playerTwoScore">0</b></div>
       </div>
       <div class="memory-grid" id="memoryGrid"></div>
+    </section>
+
+    <section id="arcadeScreen" class="screen arcade-screen">
+      <div class="game-head">
+        <button class="icon-btn quit-btn" id="arcadeQuitButton" aria-label="Quitter">✕</button>
+        <div class="progress-wrap"><div class="progress-meta"><span id="arcadeLabel">MINI-JEU</span><span id="arcadeScore">0 POINT</span></div><div class="progress"><i id="arcadeProgress"></i></div></div>
+        <div class="timer" id="arcadeTimer">∞</div>
+      </div>
+      <div class="mode-objective" id="arcadeObjective"></div>
+      <div id="arcadeStage"></div>
     </section>
 
     <section id="resultScreen" class="screen result-screen">
@@ -175,9 +171,13 @@
     </section>
   </main>
 
-  <footer><span>DRAGON QUIZ</span><b>10 000</b> QUESTIONS • JOUABLE HORS LIGNE</footer>
-  <script src="wiki-bank.js?v=12"></script>
-  <script src="questions.js?v=13"></script>
-  <script src="app.js?v=25"></script>
+  <footer><span>DRAGON QUIZ</span><b id="footerCount">—</b> QUESTIONS • JOUABLE HORS LIGNE</footer>
+  <script src="config.js?v=20261209"></script>
+  <script src="questions.js?v=20261209"></script>
+  <script src="games/radar.js?v=20261209"></script>
+  <script src="games/beam.js?v=20261209"></script>
+  <script src="games/chamber.js?v=20261209"></script>
+  <script src="games/budokai.js?v=20261209"></script>
+  <script src="app.js?v=20261209"></script>
 </body>
 </html>

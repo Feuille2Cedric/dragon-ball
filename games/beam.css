@@ -1,0 +1,198 @@
+/* =====================================================================
+   DUEL DE KAMEHAMEHA — styles (scopés .arcade-body[data-game="beam"])
+   ===================================================================== */
+.arcade-body[data-game="beam"]{--me:#3fc3ff;--opp:#a865ff;--p:.5;--danger:0}
+.arcade-body[data-game="beam"] .beam-wrap{display:flex;flex-direction:column;gap:12px;width:100%;max-width:860px;margin:0 auto}
+
+/* ---------- Arène ---------- */
+.arcade-body[data-game="beam"] .beam-arena{position:relative;overflow:hidden;aspect-ratio:16/6;min-height:200px;border-radius:22px;border:1px solid #3975a9;
+  background:
+    radial-gradient(ellipse 60% 70% at calc(28% + var(--p)*58%) 50%,color-mix(in srgb,var(--opp) 22%,transparent),transparent 70%),
+    radial-gradient(ellipse 45% 80% at 12% 55%,#2a8fe055,transparent 70%),
+    radial-gradient(circle at 50% -20%,#1b5fa3 0,#0a2c58 45%,#040f22 100%);
+  box-shadow:0 18px 50px #0008,inset 0 1px #ffffff1a,inset 0 0 calc(var(--danger)*70px) calc(var(--danger)*8px) #ff2a3a88;
+  isolation:isolate;will-change:transform}
+.arcade-body[data-game="beam"] .beam-lines{position:absolute;inset:0;z-index:0;opacity:.35;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0 46px,#9fd8ff22 46px 48px),repeating-linear-gradient(0deg,transparent 0 3px,#ffffff06 3px 4px);
+  animation:beam-lines 1.2s linear infinite}
+.arcade-body[data-game="beam"] .beam-ground{position:absolute;left:-5%;right:-5%;bottom:-38%;height:55%;z-index:0;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 0,#2b5a86 0,#0e2849 45%,#06142a 75%);box-shadow:0 -6px 30px #3fc3ff22}
+
+/* Étiquettes */
+.arcade-body[data-game="beam"] .beam-tag{position:absolute;top:10px;z-index:5;display:flex;flex-direction:column;line-height:1;padding:6px 10px;border-radius:10px;background:#03122acc;border:1px solid #ffffff22}
+.arcade-body[data-game="beam"] .beam-tag b{font-family:var(--manga,Impact,sans-serif);font-weight:400;font-size:20px;letter-spacing:1.2px}
+.arcade-body[data-game="beam"] .beam-tag small{font-size:11px;font-weight:800;letter-spacing:1.4px;margin-top:3px}
+.arcade-body[data-game="beam"] .beam-tag-me{left:10px;border-color:#3fc3ff66}
+.arcade-body[data-game="beam"] .beam-tag-me small{color:var(--me)}
+.arcade-body[data-game="beam"] .beam-tag-opp{right:10px;text-align:right;border-color:color-mix(in srgb,var(--opp) 55%,transparent)}
+.arcade-body[data-game="beam"] .beam-tag-opp small{color:var(--opp)}
+
+/* Joueur (asset local) : les mains sont à ~93 % / 56 % de l'image */
+.arcade-body[data-game="beam"] .beam-player{position:absolute;z-index:3;left:-3%;top:50%;width:34%;aspect-ratio:1611/976;transform:translateY(-56%)}
+.arcade-body[data-game="beam"] .beam-player-img{position:absolute;inset:0;background:url("../assets/goku-kamehameha-slider-v2.png") center/contain no-repeat;filter:drop-shadow(0 6px 10px #000a)}
+.arcade-body[data-game="beam"] .beam-player-aura{position:absolute;inset:8% 4% 2% 18%;border-radius:50%;background:radial-gradient(closest-side,#ffe36e66,#ffb00022 60%,transparent);animation:beam-aura .5s ease-in-out infinite alternate}
+
+/* Adversaire */
+.arcade-body[data-game="beam"] .beam-opp{position:absolute;z-index:5;right:3%;top:50%;width:13%;min-width:64px;aspect-ratio:1;transform:translateY(-50%);display:grid;place-items:center}
+.arcade-body[data-game="beam"] .beam-opp-aura{position:absolute;inset:-30%;border-radius:50%;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--opp) 70%,#fff) 0,color-mix(in srgb,var(--opp) 55%,transparent) 45%,transparent 72%);
+  animation:beam-aura .35s ease-in-out infinite alternate}
+.arcade-body[data-game="beam"] .beam-opp-face{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:50%;font-size:clamp(30px,6vw,56px);
+  background:radial-gradient(circle at 35% 30%,#2a3f6e,#0a1630 70%);border:3px solid var(--opp);box-shadow:0 0 18px var(--opp),inset 0 -8px 16px #0008}
+
+/* ---------- Piste des faisceaux ---------- */
+.arcade-body[data-game="beam"] .beam-track{position:absolute;z-index:4;left:28%;right:14%;top:50%;height:0}
+.arcade-body[data-game="beam"] .beam-ray{position:absolute;top:0;height:clamp(16px,3.2vw,28px);transform:translateY(-50%);border-radius:999px;overflow:hidden;transition:height .2s}
+.arcade-body[data-game="beam"] .beam-ray-me{left:-2%;width:calc(var(--p)*100% + 2%);
+  background:linear-gradient(180deg,transparent 0,#3fc3ff 18%,#c9f2ff 40%,#fff 50%,#c9f2ff 60%,#3fc3ff 82%,transparent 100%);
+  box-shadow:0 0 18px #3fc3ff,0 0 40px #1a8cff88}
+.arcade-body[data-game="beam"] .beam-ray-opp{right:-6%;left:calc(var(--p)*100%);
+  background:linear-gradient(180deg,transparent 0,var(--opp) 18%,color-mix(in srgb,var(--opp) 35%,#fff) 40%,#fff 50%,color-mix(in srgb,var(--opp) 35%,#fff) 60%,var(--opp) 82%,transparent 100%);
+  box-shadow:0 0 18px var(--opp),0 0 40px color-mix(in srgb,var(--opp) 55%,transparent)}
+.arcade-body[data-game="beam"] .beam-ray i{position:absolute;inset:0;opacity:.55;mix-blend-mode:overlay;
+  background:repeating-linear-gradient(100deg,transparent 0 14px,#fff 14px 20px,transparent 20px 34px);animation:beam-flow-r .35s linear infinite}
+.arcade-body[data-game="beam"] .beam-ray-opp i{animation-name:beam-flow-l}
+
+/* Boule de collision */
+.arcade-body[data-game="beam"] .beam-ball{position:absolute;top:0;left:calc(var(--p)*100%);width:clamp(56px,10vw,96px);aspect-ratio:1;
+  transform:translate(-50%,-50%) scale(var(--s,1));z-index:2}
+.arcade-body[data-game="beam"] .beam-core{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle,#fff 0 24%,#ffffffcc 34%,transparent 62%),linear-gradient(90deg,#3fc3ff 0,#bdeaff 45%,color-mix(in srgb,var(--opp) 40%,#fff) 55%,var(--opp) 100%);
+  box-shadow:-14px 0 34px #3fc3ffcc,14px 0 34px var(--opp),0 0 60px #ffffffaa}
+.arcade-body[data-game="beam"] .beam-core::before,.arcade-body[data-game="beam"] .beam-core::after{content:"";position:absolute;inset:-28%;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,#ffffffcc 0 4deg,transparent 4deg 22deg);
+  -webkit-mask:radial-gradient(closest-side,transparent 42%,#000 50%,transparent 100%);mask:radial-gradient(closest-side,transparent 42%,#000 50%,transparent 100%);
+  animation:beam-spin 1.1s linear infinite}
+.arcade-body[data-game="beam"] .beam-core::after{inset:-46%;opacity:.55;animation-duration:1.7s;animation-direction:reverse;
+  background:repeating-conic-gradient(from 7deg,color-mix(in srgb,var(--opp) 60%,#fff) 0 3deg,transparent 3deg 30deg,#9fe4ff 30deg 33deg,transparent 33deg 60deg)}
+.arcade-body[data-game="beam"] .beam-ring{position:absolute;inset:0;border-radius:50%;border:3px solid #fff;opacity:0;pointer-events:none}
+.arcade-body[data-game="beam"] .beam-ball.beam-burst .beam-ring{animation:beam-ring .45s ease-out}
+.arcade-body[data-game="beam"] .beam-ball.beam-burst .beam-core{animation:beam-pulse .35s ease-out}
+.arcade-body[data-game="beam"] .beam-spark{position:absolute;left:50%;top:50%;width:12px;height:3px;margin:-1.5px 0 0 -6px;border-radius:3px;
+  background:linear-gradient(90deg,transparent,#fff);box-shadow:0 0 6px #fff,0 0 10px var(--opp);
+  opacity:0;animation:beam-spark .7s linear var(--d) infinite}
+.arcade-body[data-game="beam"] .beam-spark:nth-child(odd){box-shadow:0 0 6px #fff,0 0 10px var(--me)}
+
+/* Jauge */
+.arcade-body[data-game="beam"] .beam-gauge{position:absolute;z-index:5;left:12px;right:12px;bottom:10px;height:8px;border-radius:6px;overflow:hidden;
+  background:var(--opp);box-shadow:0 0 10px color-mix(in srgb,var(--opp) 60%,transparent),inset 0 0 0 1px #ffffff33}
+.arcade-body[data-game="beam"] .beam-gauge-me{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p)*100%);background:linear-gradient(90deg,#1a8cff,#7fe3ff);box-shadow:0 0 10px #3fc3ff}
+.arcade-body[data-game="beam"] .beam-gauge-mid{position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:#fff;opacity:.7}
+.arcade-body[data-game="beam"] .beam-danger .beam-gauge{animation:beam-blink .4s steps(2) infinite}
+
+/* Annonces */
+.arcade-body[data-game="beam"] .beam-callout{position:absolute;z-index:7;left:0;right:0;top:20%;text-align:center;pointer-events:none;opacity:0;
+  font-family:var(--manga,Impact,sans-serif);font-size:clamp(26px,5.4vw,50px);letter-spacing:2px;color:#fff;
+  text-shadow:0 3px 0 #041329,3px 5px 0 #e5550a,0 0 24px #ffb000aa;padding:0 8px}
+.arcade-body[data-game="beam"] .beam-callout.beam-show{animation:beam-callout 1.3s ease-out forwards}
+.arcade-body[data-game="beam"] .beam-callout.beam-me{color:#e9fbff;text-shadow:0 3px 0 #041329,3px 5px 0 #1a6fd6,0 0 24px #3fc3ffcc}
+.arcade-body[data-game="beam"] .beam-callout.beam-warn{color:#fff;font-size:clamp(20px,3.6vw,34px);top:24%;text-shadow:0 3px 0 #041329,3px 4px 0 var(--opp),0 0 22px var(--opp)}
+.arcade-body[data-game="beam"] .beam-callout.beam-ko{top:30%;font-size:clamp(48px,10vw,96px);color:var(--yellow,#ffd43b);animation-duration:1.8s}
+.arcade-body[data-game="beam"] .beam-callout.beam-ko-bad{color:#ff6b74;text-shadow:0 4px 0 #041329,4px 6px 0 #5a0b12,0 0 30px #ff2a3a}
+.arcade-body[data-game="beam"] .beam-flash{position:absolute;inset:0;z-index:6;background:radial-gradient(circle at calc(28% + var(--p)*58%) 50%,#fff,#ffffffcc 40%,#ffffff55);opacity:0;pointer-events:none}
+.arcade-body[data-game="beam"] .beam-flash.beam-flash-on{animation:beam-flash .9s ease-out}
+
+/* États */
+.arcade-body[data-game="beam"] .beam-push .beam-ray-me{animation:beam-ray-boost .4s ease-out}
+.arcade-body[data-game="beam"] .beam-push .beam-player-aura{animation:beam-aura-boost .5s ease-out}
+.arcade-body[data-game="beam"] .beam-hit .beam-player{animation:beam-recoil .45s ease-out}
+.arcade-body[data-game="beam"] .beam-hit .beam-ray-opp{animation:beam-ray-boost .45s ease-out}
+.arcade-body[data-game="beam"] .beam-surge .beam-ray-opp{height:clamp(24px,4.8vw,42px)}
+.arcade-body[data-game="beam"] .beam-surge .beam-opp-aura{inset:-55%;animation-duration:.18s}
+.arcade-body[data-game="beam"] .beam-winning .beam-opp-face{animation:beam-tremble .12s linear infinite}
+.arcade-body[data-game="beam"] .beam-danger .beam-player-img{animation:beam-tremble .12s linear infinite}
+.arcade-body[data-game="beam"] .beam-ko-opp .beam-ray-me{width:calc(100% + 20%);transition:width .35s ease-in}
+.arcade-body[data-game="beam"] .beam-ko-opp .beam-ray-opp,.arcade-body[data-game="beam"] .beam-ko-opp .beam-ball{opacity:0;transition:opacity .4s}
+.arcade-body[data-game="beam"] .beam-ko-opp .beam-opp{animation:beam-ko .9s ease-out forwards}
+.arcade-body[data-game="beam"] .beam-ko-me .beam-ray-opp{left:-40%;transition:left .35s ease-in}
+.arcade-body[data-game="beam"] .beam-ko-me .beam-ray-me,.arcade-body[data-game="beam"] .beam-ko-me .beam-ball{opacity:0;transition:opacity .4s}
+.arcade-body[data-game="beam"] .beam-ko-me .beam-player{animation:beam-ko-me .9s ease-out forwards}
+
+/* ---------- Console (questions) ---------- */
+.arcade-body[data-game="beam"] .beam-console{padding:16px;min-height:236px;display:flex;flex-direction:column;justify-content:center}
+.arcade-body[data-game="beam"] .beam-stage{width:100%}
+.arcade-body[data-game="beam"] .beam-card{text-align:center}
+.arcade-body[data-game="beam"] .beam-card .primary-btn{margin-top:14px;max-width:360px}
+.arcade-body[data-game="beam"] .beam-card .primary-btn:disabled{opacity:.6;cursor:default}
+.arcade-body[data-game="beam"] .beam-kicker{margin:0 0 4px;color:#81d7ff;font-size:12px;font-weight:900;letter-spacing:3px}
+.arcade-body[data-game="beam"] .beam-vs,.arcade-body[data-game="beam"] .beam-win h3{margin:0;font-family:var(--manga,Impact,sans-serif);font-weight:400;font-size:clamp(32px,7vw,46px);letter-spacing:2px;line-height:1.05;
+  color:#fff;text-shadow:0 4px 0 #041329,0 0 22px var(--opp,#e5550a)}
+.arcade-body[data-game="beam"] .beam-vs span{font-size:.8em}
+.arcade-body[data-game="beam"] .beam-epithet{margin:6px 0 0;color:#cfe3f7;font-size:14px}
+.arcade-body[data-game="beam"] .beam-epithet b{color:var(--yellow,#ffd43b)}
+.arcade-body[data-game="beam"] .beam-hint{margin:10px 0 0;color:#aac5e8;font-size:14px}
+.arcade-body[data-game="beam"] .beam-rules{margin:12px auto 0;padding:0;list-style:none;max-width:520px;text-align:left;display:grid;gap:6px}
+.arcade-body[data-game="beam"] .beam-rules li{position:relative;padding:8px 10px 8px 34px;border-radius:11px;background:#061d3dbb;border:1px solid #ffffff14;color:#d8e9fb;font-size:14px;line-height:1.35}
+.arcade-body[data-game="beam"] .beam-rules li::before{content:"⚡";position:absolute;left:10px;top:8px}
+.arcade-body[data-game="beam"] kbd{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 5px;border-radius:6px;background:#0a2e5a;border:1px solid #4e8fc7;border-bottom-width:3px;color:#cfe3f7;font:800 12px system-ui,sans-serif}
+.arcade-body[data-game="beam"] .beam-count b{display:block;font-family:var(--manga,Impact,sans-serif);font-weight:400;font-size:96px;line-height:1;color:var(--yellow,#ffd43b);text-shadow:0 5px 0 #041329,5px 7px 0 #e5550a}
+.arcade-body[data-game="beam"] .beam-pop{animation:beam-pop .5s ease-out}
+
+.arcade-body[data-game="beam"] .beam-quiz.beam-in{animation:beam-in .22s ease-out}
+.arcade-body[data-game="beam"] .beam-qmeta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.arcade-body[data-game="beam"] .beam-qmeta span{padding:3px 9px;border-radius:999px;background:#061d3d;border:1px solid #ffffff1c;color:#9fddff;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.arcade-body[data-game="beam"] .beam-diff-facile{color:#3fdc8a!important}
+.arcade-body[data-game="beam"] .beam-diff-moyen{color:#ffd43b!important}
+.arcade-body[data-game="beam"] .beam-diff-difficile{color:#ff8a00!important}
+.arcade-body[data-game="beam"] .beam-diff-impossible{color:#ff5a64!important}
+.arcade-body[data-game="beam"] .beam-streak{margin-left:auto;opacity:.45}
+.arcade-body[data-game="beam"] .beam-streak.on{opacity:1;color:#fff!important;background:linear-gradient(90deg,#e5550a,#ff961b)!important;border-color:#ffc168!important}
+.arcade-body[data-game="beam"] .beam-q{margin:0 0 12px;font-size:clamp(16px,2.6vw,20px);font-weight:700;line-height:1.3;min-height:2.6em}
+.arcade-body[data-game="beam"] .beam-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.arcade-body[data-game="beam"] .beam-choice{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;padding:12px 10px 10px;text-align:center;font-size:16px;line-height:1.2;
+  border-width:2px;touch-action:manipulation}
+.arcade-body[data-game="beam"] .beam-choice b{margin:0}
+.arcade-body[data-game="beam"] .beam-choice span{overflow-wrap:anywhere}
+.arcade-body[data-game="beam"] .beam-choice kbd{position:absolute;top:8px;right:8px;opacity:.7}
+.arcade-body[data-game="beam"] .beam-choice[data-i="0"] kbd{right:auto;left:8px}
+.arcade-body[data-game="beam"] .beam-choice[data-i="0"]:not(:disabled):hover{border-color:#7fe3ff;box-shadow:0 0 16px #3fc3ff66}
+.arcade-body[data-game="beam"] .beam-choice[data-i="1"]:not(:disabled):hover{border-color:#ffc168;box-shadow:0 0 16px #ff8a0066}
+.arcade-body[data-game="beam"] .beam-feedback{margin:10px 0 0;min-height:20px;text-align:center;font-weight:800;font-size:14px;letter-spacing:.5px}
+.arcade-body[data-game="beam"] .beam-feedback.ok{color:#3fdc8a}
+.arcade-body[data-game="beam"] .beam-feedback.ko{color:#ff7a82}
+.arcade-body[data-game="beam"] .beam-feedback b{color:#fff}
+
+/* ---------- Animations ---------- */
+@keyframes beam-lines{to{background-position:-48px 0,0 0}}
+@keyframes beam-flow-r{from{background-position:0 0}to{background-position:34px 0}}
+@keyframes beam-flow-l{from{background-position:0 0}to{background-position:-34px 0}}
+@keyframes beam-spin{to{transform:rotate(360deg)}}
+@keyframes beam-aura{from{transform:scale(.94);opacity:.75}to{transform:scale(1.06);opacity:1}}
+@keyframes beam-aura-boost{0%{transform:scale(1.5);opacity:1;filter:brightness(1.8)}100%{transform:scale(1);opacity:.8}}
+@keyframes beam-spark{0%{opacity:0;transform:rotate(var(--a)) translateX(14px) scaleX(.5)}15%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(calc(var(--l) * 1.9)) scaleX(1.2)}}
+@keyframes beam-ring{0%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:scale(2.6)}}
+@keyframes beam-pulse{0%{filter:brightness(2.2)}100%{filter:none}}
+@keyframes beam-ray-boost{0%{filter:brightness(2);transform:translateY(-50%) scaleY(1.7)}100%{filter:none;transform:translateY(-50%) scaleY(1)}}
+@keyframes beam-recoil{0%{transform:translateY(-56%) translateX(-6%);filter:brightness(1.6) saturate(.4) drop-shadow(0 0 12px #ff2a3a)}100%{transform:translateY(-56%)}}
+@keyframes beam-tremble{0%{transform:translate(1px,0)}25%{transform:translate(-1px,1px)}50%{transform:translate(1px,-1px)}75%{transform:translate(-1px,0)}100%{transform:translate(0,1px)}}
+@keyframes beam-ko{0%{filter:brightness(3);transform:translateY(-50%) scale(1.1)}60%{opacity:.6}100%{opacity:.18;filter:grayscale(1) brightness(.6);transform:translateY(-50%) translateX(30%) rotate(25deg) scale(.8)}}
+@keyframes beam-ko-me{0%{filter:brightness(3)}100%{opacity:.25;filter:grayscale(1);transform:translateY(-56%) translateX(-14%) rotate(-10deg)}}
+@keyframes beam-blink{50%{filter:brightness(1.8)}}
+@keyframes beam-callout{0%{opacity:0;transform:scale(2.2) rotate(-4deg)}12%{opacity:1;transform:scale(1) rotate(-3deg)}75%{opacity:1;transform:scale(1.04) rotate(-3deg)}100%{opacity:0;transform:scale(1.1) rotate(-3deg)}}
+@keyframes beam-flash{0%{opacity:.95}100%{opacity:0}}
+@keyframes beam-pop{0%{transform:scale(1.8);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes beam-in{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- Mobile ---------- */
+@media (max-width:640px){
+  .arcade-body[data-game="beam"] .beam-wrap{gap:10px}
+  .arcade-body[data-game="beam"] .beam-arena{aspect-ratio:16/10;min-height:0;border-radius:18px}
+  .arcade-body[data-game="beam"] .beam-player{width:44%;left:-6%;top:56%}
+  .arcade-body[data-game="beam"] .beam-track{left:34%;right:17%;top:56%}
+  .arcade-body[data-game="beam"] .beam-opp{width:17%;min-width:54px;top:56%;right:2%}
+  .arcade-body[data-game="beam"] .beam-tag{top:8px;padding:4px 8px}
+  .arcade-body[data-game="beam"] .beam-tag b{font-size:16px}
+  .arcade-body[data-game="beam"] .beam-tag small{font-size:11px;letter-spacing:.8px}
+  .arcade-body[data-game="beam"] .beam-console{padding:12px;min-height:250px}
+  .arcade-body[data-game="beam"] .beam-choice{min-height:96px;font-size:15px;padding:12px 8px 10px}
+  .arcade-body[data-game="beam"] .beam-rules li{font-size:13px}
+}
+
+/* ---------- Mouvement réduit ---------- */
+.arcade-body[data-game="beam"] .beam-reduced *,.arcade-body[data-game="beam"] .beam-reduced *::before,.arcade-body[data-game="beam"] .beam-reduced *::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition:none!important}
+.arcade-body[data-game="beam"] .beam-reduced .beam-spark{display:none}
+.arcade-body[data-game="beam"] .beam-reduced .beam-callout.beam-show{animation:beam-fade 1.4s linear forwards!important}
+@keyframes beam-fade{0%,80%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .arcade-body[data-game="beam"] .beam-spark{display:none}
+}

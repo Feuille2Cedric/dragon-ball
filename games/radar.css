@@ -1,0 +1,236 @@
+/* =====================================================================
+   DRAGON RADAR — styles du jeu « radar » (tout est scopé)
+   ===================================================================== */
+.arcade-body[data-game="radar"]{--rd-ph:#5dff9a;--rd-ph2:#b9ffd2;--rd-dim:#0f5a33;--rd-screen:#04210f;--rd-hot:#ffd23e;--rd-ball:#ff9a1a;color:var(--white,#f8fbff)}
+.arcade-body[data-game="radar"] *{box-sizing:border-box}
+
+/* ---------- Dragon Ball dessinée en CSS ---------- */
+.arcade-body[data-game="radar"] .radar-ball{position:relative;display:inline-block;flex:none;width:34px;height:34px;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,#fffbe0 0 7%,#ffe27a 14%,#ffb21e 42%,#f07400 72%,#b84300 100%);
+  box-shadow:inset -3px -4px 7px #a33a0099,inset 2px 2px 4px #fff6,0 0 10px #ff9a1a66,0 3px 6px #0007}
+.arcade-body[data-game="radar"] .radar-ball:after{content:"";position:absolute;left:18%;top:12%;width:34%;height:22%;border-radius:50%;background:radial-gradient(#ffffffd0,#fff0);transform:rotate(-30deg)}
+.arcade-body[data-game="radar"] .radar-ball svg{position:absolute;inset:0;width:100%;height:100%}
+.arcade-body[data-game="radar"] .radar-ball polygon{fill:#e5161b;stroke:#8f0606;stroke-width:1.2;stroke-linejoin:round}
+.arcade-body[data-game="radar"] .radar-ball-ghost{background:radial-gradient(circle at 35% 30%,#22405f,#0b1d36 75%);box-shadow:inset 0 0 0 2px #2b5580,inset -3px -4px 8px #0008}
+.arcade-body[data-game="radar"] .radar-ball-ghost:after{opacity:.15}
+.arcade-body[data-game="radar"] .radar-ball-ghost polygon{fill:#ffffff1c;stroke:#ffffff25}
+
+/* ---------- Intro ---------- */
+.arcade-body[data-game="radar"] .radar-intro{max-width:560px;margin:8px auto;padding:26px 22px 24px;text-align:center}
+.arcade-body[data-game="radar"] .radar-intro-balls{display:flex;justify-content:center;gap:6px;margin:-2px 0 16px;flex-wrap:wrap}
+.arcade-body[data-game="radar"] .radar-intro-balls .radar-ball{width:38px;height:38px;animation:radarFloat 2.4s ease-in-out infinite}
+.arcade-body[data-game="radar"] .radar-intro-balls .radar-ball:nth-child(2n){animation-delay:-1.2s}
+.arcade-body[data-game="radar"] .radar-intro-balls .radar-ball:nth-child(3n){animation-delay:-.6s}
+.arcade-body[data-game="radar"] .radar-intro-title{margin:0 0 16px;font-family:var(--manga,Impact,sans-serif);font-weight:400;font-size:clamp(38px,9vw,54px);letter-spacing:2px;line-height:1;color:var(--rd-ph);text-shadow:0 0 18px #5dff9a88,0 4px 0 #04210f}
+.arcade-body[data-game="radar"] .radar-rules{list-style:none;margin:0;padding:0;display:grid;gap:9px;text-align:left}
+.arcade-body[data-game="radar"] .radar-rules li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:13px;background:#061d3dcc;border:1px solid #2b5c8f;color:#d3e7ff;font-size:14px;line-height:1.35}
+.arcade-body[data-game="radar"] .radar-rules b{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--rd-screen);border:1px solid #2fbf6a;color:var(--rd-ph);font:900 17px ui-monospace,Consolas,monospace;text-shadow:0 0 8px #5dff9a}
+.arcade-body[data-game="radar"] .radar-rules strong{color:#ffd43b}
+.arcade-body[data-game="radar"] .radar-go{margin-top:20px}
+
+/* ---------- Mise en page de la partie ---------- */
+.arcade-body[data-game="radar"] .radar-game{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.arcade-body[data-game="radar"] .radar-top,
+.arcade-body[data-game="radar"] .radar-collection{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid #2f679b;border-radius:14px;background:#061d3dd9}
+.arcade-body[data-game="radar"] .radar-top-label{flex:none;color:#9fddff;font-size:11px;font-weight:900;letter-spacing:1.5px}
+.arcade-body[data-game="radar"] .radar-energy{flex:1;display:grid;grid-template-columns:repeat(22,1fr);gap:2px;height:16px;padding:2px;border-radius:6px;background:#03142b;border:1px solid #1f4a75}
+.arcade-body[data-game="radar"] .radar-energy i{border-radius:2px;background:#11304f;transition:background .3s,box-shadow .3s}
+.arcade-body[data-game="radar"] .radar-energy i.on{background:linear-gradient(#b9ffd2,#2fd472);box-shadow:0 0 5px #5dff9a99}
+.arcade-body[data-game="radar"] .radar-energy.low i.on{background:linear-gradient(#ffd0a0,#ff5a3a);box-shadow:0 0 6px #ff5a3a;animation:radarLow .8s ease-in-out infinite alternate}
+.arcade-body[data-game="radar"] .radar-energy-num{flex:none;min-width:26px;text-align:right;font:900 18px ui-monospace,Consolas,monospace;color:var(--rd-ph)}
+.arcade-body[data-game="radar"] .radar-energy.low+.radar-energy-num{color:#ff7a5a}
+.arcade-body[data-game="radar"] .radar-slots{flex:1;display:flex;justify-content:space-between;gap:4px}
+.arcade-body[data-game="radar"] .radar-slot{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#03142b;border:1px dashed #2b5580}
+.arcade-body[data-game="radar"] .radar-slot .radar-ball{width:32px;height:32px}
+.arcade-body[data-game="radar"] .radar-slot.filled{border:1px solid #ffc83d;background:radial-gradient(#ff9a1a44,#03142b 70%)}
+.arcade-body[data-game="radar"] .radar-slot.filled .radar-ball{background:radial-gradient(circle at 34% 28%,#fffbe0 0 7%,#ffe27a 14%,#ffb21e 42%,#f07400 72%,#b84300 100%);box-shadow:inset -3px -4px 7px #a33a0099,inset 2px 2px 4px #fff6,0 0 12px #ffae2a99}
+.arcade-body[data-game="radar"] .radar-slot.filled .radar-ball:after{opacity:1}
+.arcade-body[data-game="radar"] .radar-slot.filled polygon{fill:#e5161b;stroke:#8f0606}
+.arcade-body[data-game="radar"] .radar-slot.pop .radar-ball{animation:radarPop .7s cubic-bezier(.2,1.6,.4,1)}
+
+/* ---------- Scène (ciel) ---------- */
+.arcade-body[data-game="radar"] .radar-stage{position:relative;border-radius:22px;padding:14px;background:radial-gradient(circle at 50% 0,#1d6fb5 0,#0b3768 45%,#061a37 100%);border:1px solid #2f679b;overflow:hidden;transition:background 1.6s}
+.arcade-body[data-game="radar"] .radar-stage.radar-night{background:radial-gradient(circle,#fffc 0 1px,#0000 1.6px) 13px 7px/97px 89px,radial-gradient(circle,#fff7 0 .8px,#0000 1.3px) 41px 52px/131px 113px,radial-gradient(circle,#cfe 0 1.2px,#0000 1.8px) 70px 23px/173px 151px,radial-gradient(circle at 50% 30%,#1c2a1a 0,#0a0d1c 55%,#020208 100%);border-color:#2f5d38;min-height:560px}
+
+/* ---------- Le Dragon Radar ---------- */
+.arcade-body[data-game="radar"] .radar-device{position:relative;margin:18px auto 0;width:min(100%,470px);padding:20px 20px 14px;border-radius:44px;
+  background:linear-gradient(150deg,#f4f7fb 0,#c3ccd8 28%,#8995a6 62%,#5a6577 100%);
+  box-shadow:inset 0 2px 0 #fff,inset 0 -5px 10px #0005,0 14px 30px #000a,0 0 0 3px #39424f}
+.arcade-body[data-game="radar"] .radar-knob{position:absolute;left:50%;top:-17px;width:44px;height:22px;margin-left:-22px;border-radius:9px 9px 4px 4px;background:linear-gradient(#f4f7fb,#8995a6);box-shadow:0 0 0 3px #39424f,inset 0 -3px 4px #0004}
+.arcade-body[data-game="radar"] .radar-knob:after{content:"";position:absolute;left:50%;top:4px;width:18px;height:8px;margin-left:-9px;border-radius:4px;background:#e5161b;box-shadow:inset 0 -2px 2px #0006}
+.arcade-body[data-game="radar"] .radar-brand{display:block;margin:-6px 0 8px;text-align:center;color:#39424f;font:900 9px system-ui,sans-serif;letter-spacing:3px;opacity:.75}
+.arcade-body[data-game="radar"] .radar-screen{position:relative;aspect-ratio:1;border-radius:26px;overflow:hidden;
+  background:radial-gradient(circle at 50% 50%,#0b4a24 0,#06301a 55%,#031a0c 100%);
+  box-shadow:inset 0 0 0 3px #0c2a16,inset 0 0 30px #000c,0 0 0 4px #2b333f,0 0 0 6px #b9c3cf}
+.arcade-body[data-game="radar"] .radar-screen:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:repeating-linear-gradient(0deg,#0000 0 2px,#00000022 2px 3px),radial-gradient(circle at 30% 20%,#ffffff14,#0000 45%)}
+.arcade-body[data-game="radar"] .radar-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);z-index:2}
+.arcade-body[data-game="radar"] .radar-rings{position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(circle,#0000 0 13.6%,#5dff9a33 14% 14.4%,#0000 14.8% 28%,#5dff9a2a 28.4% 28.8%,#0000 29.2% 42.4%,#5dff9a22 42.8% 43.2%,#0000 43.6%),
+    linear-gradient(#0000 calc(50% - .5px),#5dff9a30 0 calc(50% + .5px),#0000 0),linear-gradient(90deg,#0000 calc(50% - .5px),#5dff9a30 0 calc(50% + .5px),#0000 0)}
+.arcade-body[data-game="radar"] .radar-center{position:absolute;left:50%;top:50%;width:0;height:0;z-index:1;pointer-events:none;
+  border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:12px solid #ff3b2fcc;transform:translate(-50%,-60%);filter:drop-shadow(0 0 4px #ff3b2f)}
+.arcade-body[data-game="radar"] .radar-sweep{position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1;margin:-75% 0 0 -75%;z-index:1;pointer-events:none;border-radius:50%;
+  background:conic-gradient(from 0deg,#5dff9a00 0deg,#5dff9a00 300deg,#5dff9a22 340deg,#8dffb877 359deg,#5dff9a00 360deg);animation:radarSweep 3.2s linear infinite}
+.arcade-body[data-game="radar"] .radar-still .radar-sweep{animation:none;opacity:.5}
+
+/* Cases */
+.arcade-body[data-game="radar"] .radar-cell{position:relative;display:grid;place-items:center;min-width:0;min-height:0;padding:0;margin:0;border:0;border-right:1px solid #5dff9a2b;border-bottom:1px solid #5dff9a2b;background:transparent;color:var(--rd-ph);cursor:crosshair;font:900 clamp(18px,5.4vw,28px)/1 ui-monospace,"Cascadia Mono",Consolas,monospace;transition:background .15s;-webkit-tap-highlight-color:transparent}
+.arcade-body[data-game="radar"] .radar-cell:nth-child(7n){border-right:0}
+.arcade-body[data-game="radar"] .radar-cell:nth-child(n+43){border-bottom:0}
+.arcade-body[data-game="radar"] .radar-cell:hover:not(.is-scanned):not(.is-caught){background:#5dff9a1f}
+.arcade-body[data-game="radar"] .radar-cell:focus-visible{outline:2px solid #ffd43b;outline-offset:-3px;z-index:3}
+.arcade-body[data-game="radar"] .radar-cell:not(.is-scanned):not(.is-caught):not(.is-blip):not(.is-reveal):before{content:"";width:4px;height:4px;border-radius:50%;background:#5dff9a40}
+.arcade-body[data-game="radar"] .radar-cell.is-scanned{cursor:default;background:#5dff9a12}
+.arcade-body[data-game="radar"] .radar-num{text-shadow:0 0 6px currentColor,0 0 14px currentColor}
+.arcade-body[data-game="radar"] .radar-num.is-fresh{animation:radarNum .45s ease-out}
+.arcade-body[data-game="radar"] .radar-cell.d1{color:#ffe14d;background:radial-gradient(circle,#ffb21e40,#ffb21e10 70%)}
+.arcade-body[data-game="radar"] .radar-cell.d2{color:#c9ff6a;background:#b8ff5a1a}
+.arcade-body[data-game="radar"] .radar-cell.d3{color:#74ffab}
+.arcade-body[data-game="radar"] .radar-cell.d4{color:#42d983;background:#0000}
+.arcade-body[data-game="radar"] .radar-cell.is-last{box-shadow:inset 0 0 0 2px #b9ffd2aa}
+.arcade-body[data-game="radar"] .radar-cell.radar-nope{animation:radarNope .3s}
+.arcade-body[data-game="radar"] .radar-cell.is-caught{cursor:default;background:#ffb21e14}
+.arcade-body[data-game="radar"] .radar-cell-caught .radar-ball{width:clamp(18px,5vw,28px);height:clamp(18px,5vw,28px);opacity:.85;filter:saturate(.8)}
+.arcade-body[data-game="radar"] .radar-blip{width:40%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff6c8,#ffb21e 45%,#ff6a00 75%);box-shadow:0 0 10px 4px #ffb21ecc,0 0 26px 10px #ff6a0066;animation:radarBlip .45s ease-in-out infinite alternate}
+.arcade-body[data-game="radar"] .radar-ping{position:absolute;z-index:2;width:22%;aspect-ratio:1;border-radius:50%;border:2px solid #b9ffd2;transform:translate(-50%,-50%) scale(.1);pointer-events:none;animation:radarPing 1s ease-out forwards}
+.arcade-body[data-game="radar"] .radar-ping.is-hit{border-color:#ffd23e;width:40%;border-width:3px}
+
+/* Afficheur LCD */
+.arcade-body[data-game="radar"] .radar-readout{margin-top:14px;min-height:62px;padding:8px 12px;border-radius:12px;background:#031a0c;border:2px solid #2b333f;box-shadow:inset 0 0 12px #000a;text-align:center;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;color:var(--rd-ph);text-shadow:0 0 6px #5dff9a88}
+.arcade-body[data-game="radar"] .radar-readout b{display:block;font-size:17px;letter-spacing:1px}
+.arcade-body[data-game="radar"] .radar-readout span{display:block;margin-top:3px;font-size:12px;line-height:1.35;color:var(--rd-ph2);opacity:.9}
+.arcade-body[data-game="radar"] .radar-hidden{display:none}
+.arcade-body[data-game="radar"] .radar-dead .radar-screen{filter:saturate(.6) brightness(.8)}
+.arcade-body[data-game="radar"] .radar-dead .radar-sweep{animation:none;opacity:0}
+.arcade-body[data-game="radar"] .radar-dead .radar-readout{color:#ff7a5a;text-shadow:0 0 6px #ff5a3a88}
+.arcade-body[data-game="radar"] .radar-endbar{max-width:470px;margin:0 auto}
+.arcade-body[data-game="radar"] .radar-endbar .primary-btn{margin-top:14px}
+
+/* ---------- Question ---------- */
+.arcade-body[data-game="radar"] .radar-quiz{padding:20px;animation:radarIn .35s ease-out}
+.arcade-body[data-game="radar"] .radar-quiz-head{display:flex;align-items:center;gap:14px}
+.arcade-body[data-game="radar"] .radar-ball-big{width:74px;height:74px;animation:radarFloat 2s ease-in-out infinite}
+.arcade-body[data-game="radar"] .radar-ball-big.is-caught{animation:radarCaught .8s cubic-bezier(.2,1.5,.4,1) forwards}
+.arcade-body[data-game="radar"] .radar-ball-big.is-fleeing{animation:radarFlee 1s ease-in forwards}
+.arcade-body[data-game="radar"] .radar-quiz-title{display:flex;flex-direction:column;gap:3px;min-width:0}
+.arcade-body[data-game="radar"] .radar-quiz-title small{color:var(--rd-ph);font:900 11px ui-monospace,Consolas,monospace;letter-spacing:2px;text-shadow:0 0 6px #5dff9a88}
+.arcade-body[data-game="radar"] .radar-quiz-title strong{font-family:var(--manga,Impact,sans-serif);font-weight:400;font-size:28px;letter-spacing:1px;line-height:1;color:#ffd43b}
+.arcade-body[data-game="radar"] .radar-quiz-title em{display:flex;flex-wrap:wrap;gap:6px;font-style:normal}
+.arcade-body[data-game="radar"] .radar-tag{padding:4px 8px;border-radius:7px;background:#0b5593;color:#9fe1ff;font-size:11px;font-weight:900;letter-spacing:.5px}
+.arcade-body[data-game="radar"] .radar-tag-level{background:#6b4712;color:#ffd673}
+.arcade-body[data-game="radar"] .radar-quiz-hint{margin:12px 0 0;color:#9fbfe0;font-size:12px}
+.arcade-body[data-game="radar"] .radar-quiz-img{margin:12px auto 0;display:grid;place-items:center;padding:8px;border-radius:12px;background:radial-gradient(circle,#2c82bd,#061f43)}
+.arcade-body[data-game="radar"] .radar-quiz-img img{display:block;max-width:100%;max-height:200px;border-radius:8px;object-fit:contain}
+.arcade-body[data-game="radar"] .radar-q{margin:16px 0;font-size:clamp(18px,4.4vw,23px);line-height:1.3;text-align:center;overflow-wrap:anywhere}
+.arcade-body[data-game="radar"] .radar-answers{grid-template-columns:1fr 1fr;grid-auto-rows:auto}
+.arcade-body[data-game="radar"] .radar-answers .answer{height:auto!important;min-height:64px!important;max-height:none;overflow:visible}
+.arcade-body[data-game="radar"] .radar-feedback{margin:14px 0 0;font-weight:800;text-align:center}
+.arcade-body[data-game="radar"] .radar-feedback:empty{display:none}
+.arcade-body[data-game="radar"] .radar-feedback.ok{color:#5dff9a}
+.arcade-body[data-game="radar"] .radar-feedback.ko{color:#ff8a8f}
+.arcade-body[data-game="radar"] .radar-next{margin-top:16px}
+
+.arcade-body[data-game="radar"] .radar-quiz-head{position:relative}
+.arcade-body[data-game="radar"] .radar-puff{position:absolute;left:14px;top:50%;font-size:40px;transform:translateY(-50%);animation:radarFade .6s ease-out .5s both;opacity:0}
+
+/* ---------- Invocation de Shenron ---------- */
+.arcade-body[data-game="radar"] .radar-summon{position:relative;min-height:530px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.arcade-body[data-game="radar"] .radar-flash{position:absolute;inset:-14px;pointer-events:none;z-index:5;background:#eaffd8;opacity:0}
+.arcade-body[data-game="radar"] .radar-summon.is-rising .radar-flash{animation:radarFlash 1.2s ease-out}
+.arcade-body[data-game="radar"] .radar-summon-call{position:relative;z-index:3;margin:6px 0 0;font-family:var(--manga,Impact,sans-serif);font-size:clamp(20px,5vw,26px);letter-spacing:1px;color:#ffd43b;text-shadow:0 2px 0 #000,0 0 18px #ffb00088}
+.arcade-body[data-game="radar"] .radar-circle{position:relative;z-index:2;width:210px;height:210px;margin:12px auto 0;transition:transform 1s,opacity 1s}
+.arcade-body[data-game="radar"] .radar-circle .radar-ball{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;animation:radarCharge 1s ease-in-out infinite alternate}
+.arcade-body[data-game="radar"] .radar-circle .radar-ball:nth-child(1){transform:translate(0,-78px)}
+.arcade-body[data-game="radar"] .radar-circle .radar-ball:nth-child(2){transform:translate(61px,-49px)}
+.arcade-body[data-game="radar"] .radar-circle .radar-ball:nth-child(3){transform:translate(76px,17px)}
+.arcade-body[data-game="radar"] .radar-circle .radar-ball:nth-child(4){transform:translate(34px,70px)}
+.arcade-body[data-game="radar"] .radar-circle .radar-ball:nth-child(5){transform:translate(-34px,70px)}
+.arcade-body[data-game="radar"] .radar-circle .radar-ball:nth-child(6){transform:translate(-76px,17px)}
+.arcade-body[data-game="radar"] .radar-circle .radar-ball:nth-child(7){transform:translate(-61px,-49px)}
+.arcade-body[data-game="radar"] .radar-circle:after{content:"";position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-45px;border-radius:50%;background:radial-gradient(#fffbe0,#ffd23e66 40%,#ff9a1a00 70%);animation:radarCore 1s ease-in-out infinite alternate}
+.arcade-body[data-game="radar"] .radar-shenron{position:absolute;left:50%;top:30px;z-index:1;width:min(330px,92%);transform:translate(-50%,40px);opacity:0;pointer-events:none;filter:drop-shadow(0 0 16px #5dff9a88)}
+.arcade-body[data-game="radar"] .radar-shenron-svg{display:block;width:100%;height:auto;overflow:visible}
+.arcade-body[data-game="radar"] .radar-shen-outline{fill:none;stroke:#063b18;stroke-width:34;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.arcade-body[data-game="radar"] .radar-shen-main{fill:none;stroke:url(#radarShenBody);stroke-width:26;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.arcade-body[data-game="radar"] .radar-shen-belly{fill:none;stroke:#e5f28a;stroke-width:7;stroke-linecap:round;stroke-dasharray:7 9;opacity:0}
+.arcade-body[data-game="radar"] .radar-shen-spikes{fill:none;stroke:#0e7a32;stroke-width:5;stroke-linejoin:round;opacity:0}
+.arcade-body[data-game="radar"] .radar-shen-head{opacity:0}
+.arcade-body[data-game="radar"] .radar-shen-mane{fill:#14823a;stroke:#063b18;stroke-width:2}
+.arcade-body[data-game="radar"] .radar-shen-horn{fill:none;stroke:#e9d48a;stroke-width:7;stroke-linecap:round}
+.arcade-body[data-game="radar"] .radar-shen-skull{fill:#2fbf55;stroke:#063b18;stroke-width:3}
+.arcade-body[data-game="radar"] .radar-shen-jaw{fill:#1d9c44;stroke:#063b18;stroke-width:3}
+.arcade-body[data-game="radar"] .radar-shen-teeth{fill:none;stroke:#fff;stroke-width:2.4;stroke-linejoin:round}
+.arcade-body[data-game="radar"] .radar-shen-brow{fill:#0e6b2c}
+.arcade-body[data-game="radar"] .radar-shen-eye{fill:url(#radarShenEye);filter:drop-shadow(0 0 5px #ff3b2f)}
+.arcade-body[data-game="radar"] .radar-shen-whisker{fill:none;stroke:#e5f28a;stroke-width:2.5;stroke-linecap:round}
+.arcade-body[data-game="radar"] .radar-summon.is-rising .radar-circle{transform:translateY(250px) scale(.62);opacity:.9}
+.arcade-body[data-game="radar"] .radar-summon.is-rising .radar-shenron{opacity:1;transform:translate(-50%,0);transition:opacity .6s,transform 1.6s ease-out}
+.arcade-body[data-game="radar"] .radar-summon.is-rising .radar-shen-outline,
+.arcade-body[data-game="radar"] .radar-summon.is-rising .radar-shen-main{animation:radarDraw 1.6s ease-out forwards}
+.arcade-body[data-game="radar"] .radar-summon.is-rising .radar-shen-belly,
+.arcade-body[data-game="radar"] .radar-summon.is-rising .radar-shen-spikes{animation:radarFade .6s ease-out 1.3s forwards}
+.arcade-body[data-game="radar"] .radar-summon.is-rising .radar-shen-head{animation:radarFade .5s ease-out 1.1s forwards}
+.arcade-body[data-game="radar"] .radar-summon.is-rising .radar-summon-call{opacity:0;transition:opacity .4s}
+.arcade-body[data-game="radar"] .radar-clouds{position:absolute;left:-14px;right:-14px;bottom:-14px;height:150px;pointer-events:none;z-index:1}
+.arcade-body[data-game="radar"] .radar-clouds i{position:absolute;bottom:-30px;width:60%;height:120px;border-radius:50%;background:radial-gradient(#2b3b33,#141c22 60%,#0000 72%);opacity:.9}
+.arcade-body[data-game="radar"] .radar-clouds i:nth-child(1){left:-10%}
+.arcade-body[data-game="radar"] .radar-clouds i:nth-child(2){left:25%;bottom:-50px;width:55%}
+.arcade-body[data-game="radar"] .radar-clouds i:nth-child(3){right:-10%}
+.arcade-body[data-game="radar"] .radar-wish{position:relative;z-index:4;width:100%;margin-top:auto;padding:14px;border-radius:16px;background:#05140bd9;border:1px solid #2fbf6a;box-shadow:0 0 24px #5dff9a33;opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .5s,transform .5s}
+.arcade-body[data-game="radar"] .radar-summon.is-wish .radar-wish{opacity:1;transform:none;pointer-events:auto}
+.arcade-body[data-game="radar"] .radar-summon.is-wish .radar-circle{opacity:0}
+.arcade-body[data-game="radar"] .radar-wish-q{margin:0 0 4px;font-family:var(--manga,Impact,sans-serif);font-size:clamp(19px,4.8vw,24px);letter-spacing:1px;color:#5dff9a;text-shadow:0 0 12px #5dff9a88}
+.arcade-body[data-game="radar"] .radar-wish-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.arcade-body[data-game="radar"] .radar-wish-btn{margin-top:6px;min-height:52px;padding:10px;font-size:17px;line-height:1.1;color:#e9ffe9;border-color:#2fbf6a;background:#0a2a17}
+.arcade-body[data-game="radar"] .radar-wish-btn:hover,.arcade-body[data-game="radar"] .radar-wish-btn:focus-visible{background:#14502a;border-color:#8dffb8;outline:none;box-shadow:0 0 14px #5dff9a66}
+.arcade-body[data-game="radar"] .radar-wish-a{margin:8px 0 6px;color:#fff;font-size:15px;line-height:1.45}
+.arcade-body[data-game="radar"] .radar-wish-bye{margin:0;color:#9fbfa8;font-size:13px;font-style:italic}
+.arcade-body[data-game="radar"] .radar-wish .primary-btn{margin-top:14px}
+.arcade-body[data-game="radar"] .radar-summon.is-gone .radar-shenron{opacity:0;transform:translate(-50%,-30px) scale(.9);transition:opacity 1.4s,transform 1.4s}
+.arcade-body[data-game="radar"] .radar-stage.radar-night:has(.is-gone){background:radial-gradient(circle at 50% 0,#1d6fb5 0,#0b3768 45%,#061a37 100%)}
+
+/* ---------- Animations ---------- */
+@keyframes radarSweep{to{transform:rotate(360deg)}}
+@keyframes radarPing{to{transform:translate(-50%,-50%) scale(2.4);opacity:0}}
+@keyframes radarNum{from{opacity:0;transform:scale(1.8)}}
+@keyframes radarBlip{to{transform:scale(1.25);box-shadow:0 0 14px 6px #ffd23e,0 0 34px 14px #ff6a0088}}
+@keyframes radarNope{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes radarLow{to{opacity:.45}}
+@keyframes radarPop{0%{transform:scale(0) rotate(-200deg)}100%{transform:none}}
+@keyframes radarIn{from{opacity:0;transform:translateY(10px) scale(.98)}}
+@keyframes radarFloat{50%{transform:translateY(-6px)}}
+@keyframes radarCaught{40%{transform:scale(1.3);box-shadow:0 0 30px 10px #ffd23e}100%{transform:scale(1);box-shadow:0 0 20px 4px #ffd23e99}}
+@keyframes radarFlee{30%{transform:translate(-6px,4px) scale(.95)}100%{transform:translate(160px,-120px) scale(.2) rotate(300deg);opacity:0}}
+@keyframes radarCharge{to{box-shadow:inset -3px -4px 7px #a33a0099,0 0 18px 6px #ffd23ecc}}
+@keyframes radarCore{to{transform:scale(1.3);opacity:.7}}
+@keyframes radarFlash{0%{opacity:0}12%{opacity:.95}30%{opacity:.1}42%{opacity:.7}100%{opacity:0}}
+@keyframes radarDraw{to{stroke-dashoffset:0}}
+@keyframes radarFade{to{opacity:1}}
+
+/* ---------- Mobile ---------- */
+@media(max-width:520px){
+  .arcade-body[data-game="radar"] .radar-stage{padding:10px;border-radius:18px}
+  .arcade-body[data-game="radar"] .radar-device{padding:16px 12px 10px;border-radius:34px}
+  .arcade-body[data-game="radar"] .radar-screen{border-radius:20px}
+  .arcade-body[data-game="radar"] .radar-slot{width:34px;height:34px}
+  .arcade-body[data-game="radar"] .radar-slot .radar-ball{width:28px;height:28px}
+  .arcade-body[data-game="radar"] .radar-collection .radar-top-label{display:none}
+  .arcade-body[data-game="radar"] .radar-answers{grid-template-columns:1fr}
+  .arcade-body[data-game="radar"] .radar-answers .answer{min-height:54px!important}
+  .arcade-body[data-game="radar"] .radar-quiz{padding:16px 14px}
+  .arcade-body[data-game="radar"] .radar-ball-big{width:60px;height:60px}
+  .arcade-body[data-game="radar"] .radar-wish-list{grid-template-columns:1fr}
+  .arcade-body[data-game="radar"] .radar-rules li{font-size:13px}
+}
+
+/* ---------- Mouvement réduit : tout est figé, l'issue reste visible ---------- */
+@media(prefers-reduced-motion:reduce){
+  .arcade-body[data-game="radar"] .radar-shen-outline,
+  .arcade-body[data-game="radar"] .radar-shen-main{stroke-dashoffset:0}
+  .arcade-body[data-game="radar"] .radar-summon.is-rising .radar-shen-belly,
+  .arcade-body[data-game="radar"] .radar-summon.is-rising .radar-shen-spikes,
+  .arcade-body[data-game="radar"] .radar-summon.is-rising .radar-shen-head{opacity:1}
+  .arcade-body[data-game="radar"] .radar-ball-big.is-fleeing{opacity:0}
+  .arcade-body[data-game="radar"] .radar-puff{opacity:1}
+}

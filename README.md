@@ -3,7 +3,7 @@
 
   # DRAGON QUIZ
 
-  **10 000 défis • 6 modes de jeu • 10 rangs • cœur du jeu hors ligne**
+  **Questions écrites à la main • 6 modes de jeu dont 4 mini-jeux • 10 rangs • 100 % hors ligne**
 
   <p>Un quiz Dragon Ball en français, pensé comme une progression de combattant plutôt qu’une simple succession de QCM.</p>
 
@@ -14,10 +14,10 @@
 
 ## Lancer le jeu
 
-Aucune installation n’est nécessaire. Le jeu et ses six illustrations locales fonctionnent hors ligne ; une connexion permet d’afficher les illustrations supplémentaires liées depuis le Wiki, sans les télécharger dans le dossier du projet.
+Aucune installation n’est nécessaire. Le jeu, ses six illustrations locales et ses quatre mini-jeux fonctionnent entièrement hors ligne (seules les polices viennent de Google Fonts).
 
 1. Ouvrir `index.html` dans Chrome, Edge ou Firefox.
-2. Choisir un mode et les univers voulus ; seuls les modes libres demandent une difficulté.
+2. Choisir un mode : la Route et le Memory demandent une difficulté et des univers, les mini-jeux démarrent directement.
 3. Répondre, utiliser les bonus et accumuler de l’XP.
 
 L’écran de préparation propose **Tout sélectionner** et **Tout retirer** pour gérer rapidement les catégories. Le bouton **Réinitialiser les choix** réactive toutes les catégories, remet la difficulté sur « Toutes » et restaure une Route du Saiyan de 10 questions.
@@ -29,13 +29,13 @@ Les statistiques sont conservées dans le `localStorage` du navigateur. Elles re
 | Mode | Règles | Particularité |
 |---|---|---|
 | 🐉 **La Route du Saiyan** | De 5 à 50 questions avec une jauge, univers et difficulté personnalisables | Série multiplicatrice, rapidité continue, trois bonus et Top 10 local |
-| ⚡ **Kaioken Rush** | 60 secondes, seulement deux réponses par duel, bonne réponse `+3 s`, erreur `−4 s` | Le Kaioken monte tous les 3 succès consécutifs jusqu’à `×4`, puis retombe à `×1` à la première erreur |
-| 🏟️ **Tournoi du Pouvoir** | 12 adversaires, 5 PV et difficulté progressive de facile à impossible | Avant chaque question : Offensive (`×2`, erreur `−2 PV`), Équilibre (`×1`, erreur `−1 PV`) ou Clairvoyance (un choix retiré, `×0,7`) |
-| 🔮 **Shenron du jour** | 7 questions déterminées par la date : 2 faciles, 2 moyennes, 2 difficiles et 1 impossible | Même parcours toute la journée ; chaque succès révèle une Dragon Ball |
-| ⚖️ **Scouter Vrai / Faux** | 15 affirmations, sans chronomètre, trois erreurs autorisées | Le Scouter propose une réponse qu’il faut valider ou rejeter ; aucun QCM à quatre choix |
+| 📡 **Dragon Radar** | Grille 7×7, 7 Dragon Balls cachées, 22 scans d’énergie | Chaque scan indique la distance de la boule la plus proche ; une boule trouvée déclenche une question (de plus en plus difficile) : juste, elle est récupérée, fausse, elle s’envole ailleurs. Les 7 réunies invoquent Shenron |
+| 🌊 **Duel de Kamehameha** | 6 manches contre Raditz, Vegeta, Freezer, Cell, Majin Boo et Jiren | Bras de fer d’énergie : questions éclair à 2 choix, une bonne réponse repousse le rayon adverse, une erreur le laisse avancer. Raccourcis ←/→ ou A/B |
+| ⏳ **Salle de l’Esprit et du Temps** | 10 manches de 4 éléments | Remettre dans l’ordre chronologique ou de puissance canon (sagas, transformations, tournois…), points selon les éléments bien placés et explication après chaque manche |
+| 🥋 **Tenkaichi Budokai** | Tableau à élimination, 3 cœurs | Des combats canon du manga et de l’anime présentés avec leur contexte : choisis le vainqueur, un court récit raconte l’issue |
 | 🧠 **Capsule Memory 1V1** | De 6 à 12 paires cachées selon la difficulté, deux joueurs sur le même appareil | La difficulté modifie le contenu, la taille du plateau et la valeur des paires |
 
-Chaque mode possède désormais sa propre sélection de questions et sa propre condition de fin. Le Kaioken fabrique des duels à deux choix, le Scouter transforme les faits en affirmations, le Tournoi impose une échelle de difficulté et une décision tactique, tandis que Shenron construit un parcours quotidien ascendant.
+Les quatre mini-jeux remplacent les anciens modes Kaioken Rush, Tournoi du Pouvoir, Shenron du jour et Scouter Vrai / Faux. Ils rapportent de l’XP et comptent dans les parties jouées, le taux de réussite et la meilleure série.
 
 ### Règles du Capsule Memory 1V1
 
@@ -58,7 +58,7 @@ Chaque mode possède désormais sa propre sélection de questions et sa propre c
 - **Esquive** passe une question sans briser la série.
 - **Double Ki** double les points de la prochaine bonne réponse.
 
-Ces trois bonus sont réservés à La Route du Saiyan. Les autres modes utilisent leurs propres mécaniques.
+Ces trois bonus sont réservés à La Route du Saiyan. Les mini-jeux utilisent leurs propres mécaniques.
 
 ### Série, rapidité et Top 10 de la Route du Saiyan
 
@@ -89,44 +89,14 @@ L’XP est réellement persistante. Elle est calculée à la fin de chaque parti
 
 ## Banque de questions
 
-La banque expose exactement **10 000 entrées distinctes** dans `wiki-bank.js`. Le fichier contient littéralement 10 000 lignes d’objets-question et **10 000 formulations uniques**. Elle comprend 6 défis visuels locaux et **3 820 questions narratives** : 73 scènes rédigées manuellement et 3 747 questions construites depuis les sections « Histoire » des chapitres et épisodes du Wiki. Parmi elles, 761 proviennent de récits de chapitres et 2 986 de récits d’épisodes.
+La banque de `questions.js` est **rédigée à la main** : de vraies questions de quiz, des explications courtes et des leurres plausibles du même type, sans indice de capitalisation. Elle remplace l’ancienne banque de 10 000 questions générées automatiquement depuis le Wiki, jugée trop peu intéressante.
 
-La base couvre notamment :
+- Quatre difficultés : **facile** et **moyen** portent surtout sur Dragon Ball et Dragon Ball Z, Super apparaît à partir de moyen, GT seulement en difficile ou impossible (et c’est signalé dans la question).
+- Six à huit catégories équilibrées ; le tirage de la Route répartit équitablement les catégories sélectionnées et évite deux réponses identiques dans une partie.
+- Quelques questions « Qui est-ce ? » utilisent les six portraits locaux `assets/quiz-*.jpg`.
+- Le nombre de questions affiché sur l’accueil et dans le pied de page est calculé à partir de la banque réelle (`QUIZ_META.count`) : il n’est jamais écrit en dur.
 
-- Dragon Ball, Dragon Ball Z, Dragon Ball Super et Dragon Ball GT ;
-- films, personnages, familles et organisations ;
-- techniques, transformations, objets, planètes et cosmologie ;
-- une catégorie **Histoire** consacrée aux combats, décisions, sacrifices, transformations et conséquences du récit ;
-- quatre difficultés réellement alimentées : facile, moyen, difficile et impossible ;
-- questions illustrées à partir de visuels officiels.
-
-Le générateur parcourt 1 992 articles consacrés aux personnages, techniques, transformations, lieux, objets, planètes, sagas, peuples, organisations, tournois, épisodes, chapitres, armes et divinités. Il exploite les champs structurés des infobox — race, origine, première apparition, utilisateur, créateur, type, entourage, chronologie des sagas — ainsi que des indices tirés des introductions.
-
-Les mauvaises réponses proviennent toujours du même champ et de la même famille de pages : une race est comparée à d’autres races, une première apparition à d’autres premières apparitions et une technique à d’autres techniques. Le jeu contrôle au chargement le total de 10 000 et l’unicité de chaque signature.
-
-Le tirage est également équilibré par réponse dans **tous les modes**. Les 242 fiches qui peuvent mener à « Buku Jutsu » ou « Bukû Jutsu » sont conservées comme faits distincts, mais elles ne comptent plus comme 242 chances séparées d’être tirées : une seule variante représente cette réponse dans une partie, et aucune réponse factuelle ne peut revenir deux fois pendant la même manche. Capsule Memory effectue un second contrôle juste avant de construire les tuiles.
-
-Répartition imposée : **3 000 faciles**, **3 000 moyennes**, **2 000 difficiles** et **2 000 impossibles**. Un score de complexité privilégie les personnages connus, images, races et objets dans les premiers niveaux ; les premières apparitions, chapitres, chronologies et détails obscurs alimentent les niveaux supérieurs.
-
-Les niveaux sont verrouillés série par série. Les **3 000 questions faciles** proviennent exclusivement de **Dragon Ball et Dragon Ball Z** : Dragon Ball Super, GT, Daima, films, jeux et œuvres promotionnelles y sont interdits. Les **3 000 questions moyennes** peuvent utiliser **Dragon Ball, Dragon Ball Z et Dragon Ball Super**, mais rien d’autre. Les niveaux difficile et impossible peuvent parcourir tout l’univers étendu. Au total, **2 234 questions** non rattachées aux trois séries principales possèdent en plus un plancher difficile contrôlé au chargement.
-
-Le niveau facile refuse désormais les premières apparitions, numéros de chapitres ou d’épisodes, origines de noms, entourages, statuts, créateurs et longues descriptions : les **3 000 questions faciles** ont été entièrement reclassées avec cette règle. Lors d’une partie moyenne, un second filtre écarte également les questions encyclopédiques les plus pointues et les énoncés excessivement longs. Ce même filtre s’applique aux étapes facile et moyen des modes à difficulté progressive.
-
-Cette règle encyclopédique ne s’applique pas aux formulations narratives de la catégorie Histoire : les mots « chapitre » et « épisode » y décrivent une scène et ne bloquent donc pas le chargement du jeu. Les contrôles de banque s’exécutent avant l’initialisation des boutons afin qu’une donnée réellement invalide soit signalée sans masquer une question narrative valide.
-
-Le tirage jouable donne maintenant accès aux **3 000 questions faciles distinctes**, sans liste cachée ni réduction du catalogue. Elles proviennent toutes exclusivement de Dragon Ball et Dragon Ball Z. Parmi elles, **1 126 scènes narratives** trop scolaires ont été converties en questions de lecture plus directes : un personnage connu est masqué dans une scène et doit être retrouvé parmi quatre noms. Les détails de publication, longues questions, entourages et autres formulations bloquées par le contrôle de niveau ont été retirés du tirage facile. Le script [`tools/recalibrate_easy_bank.py`](tools/recalibrate_easy_bank.py) permet de reproduire cette sélection sans télécharger d’image. En **Moyen**, les 3 000 entrées étiquetées moyen sont également accessibles. **Toutes les difficultés affichent toujours quatre propositions** : le niveau dépend uniquement de la connaissance demandée et non du nombre de choix.
-
-Les énoncés ne mentionnent jamais « d’après le Wiki » : la source exacte reste attachée aux données sans alourdir la formulation affichée.
-
-Les propositions ne sont jamais répétées dans le texte de la question : elles apparaissent uniquement dans les quatre boutons de réponse. Les images utilisent leur ratio naturel, restent entièrement visibles et ne sont jamais recadrées.
-
-Les énoncés très longs adaptent automatiquement leur taille de texte. Après validation, les **10 000 questions peuvent afficher une illustration contextuelle** : 9 958 utilisent une miniature distante du Wiki et 42 un visuel local ou l’icône Dragon Ball de secours. Le moteur cherche les noms dans la réponse puis dans l’énoncé ; lorsqu’un personnage est détecté, son portrait est prioritaire. Les termes ambigus détectés dans des expressions ordinaires sont exclus.
-
-Les six portraits locaux servent toujours pour Son Goku, Vegeta, Bulma, Freezer, Piccolo et C-16 ; les autres images sont chargées à la demande depuis leurs URL Wiki, sans copie locale. **Aucune image n’apparaît dans les propositions.** Une image est montrée avant la réponse uniquement pour les 6 questions qui en ont réellement besoin. Pour toutes les autres, le portrait ou le visuel contextuel apparaît sous la correction, seulement après validation.
-
-La Route du Saiyan réserve jusqu’à **4 questions sur 10** à la catégorie Histoire lorsqu’elle est sélectionnée. Le niveau Facile comprend désormais **1 148 questions d’histoire**, dont 1 126 scènes à personnage masqué et 22 scènes iconiques rédigées directement. Les questions narratives restantes sont réparties dans les niveaux supérieurs. Aucune scène de Dragon Ball Super ne peut entrer en facile.
-
-Certaines informations ont été recoupées avec le [Wiki Dragon Ball francophone](https://dragonball.fandom.com/fr/wiki/Dragon_Ball_Wiki), notamment ses listes de personnages, techniques et éléments d’univers. Les crédits des illustrations figurent dans [`SOURCES.md`](SOURCES.md).
+Après chaque réponse, le portrait local du personnage s’affiche s’il existe, sinon la Dragon Ball de l’emblème. Aucune image n’est chargée depuis Internet. Les anciens scripts de génération restent dans `tools/` pour mémoire, mais ne sont plus utilisés par le jeu.
 
 ## Calcul des points et de l’XP
 
@@ -137,7 +107,7 @@ série Route    = ×1 • ×1,2 dès 2 • ×1,4 dès 3 • ×1,6 dès 4 • ×2
 XP de partie   = bonnes réponses × 12 + meilleure série × 3 + bonus du mode
 ```
 
-Pour la Route du Saiyan, le bonus d’XP du mode ajoute `score ÷ 75` et `points rapides ÷ 25` en plus de la formule générale. Le Kaioken Rush ajoute un multiplicateur progressif jusqu’à `×4`. Le Tournoi applique le multiplicateur de la tactique choisie. Terminer les sept questions du défi quotidien rapporte un bonus de 250 XP.
+Pour la Route du Saiyan, le bonus d’XP du mode ajoute `score ÷ 75` et `points rapides ÷ 25` en plus de la formule générale. Le Capsule Memory rapporte `score ÷ 8` XP (minimum 25). Un mini-jeu rapporte l’XP qu’il annonce, ou `score ÷ 10` (minimum 10) par défaut.
 
 ## Structure du projet
 
@@ -147,18 +117,26 @@ dragon ball/
 ├── styles.css             direction artistique principale
 ├── polish.css             finitions graphiques
 ├── gameplay.css           rangs, bonus et états de jeu
-├── app.js                 modes, score, XP et sauvegarde
-├── questions.js           validation et publication de la banque
-├── wiki-bank.js           10 000 objets-question, un par ligne
+├── arcade.css             écran générique des mini-jeux
+├── config.js              textes, rangs, portraits et clé de sauvegarde propres à Dragon Ball
+├── questions.js           banque rédigée à la main
+├── app.js                 moteur commun (identique dans Grand Line Quiz)
+├── games/                 un fichier .js + .css par mini-jeu
+│   ├── radar.*            Dragon Radar
+│   ├── beam.*             Duel de Kamehameha
+│   ├── chamber.*          Salle de l’Esprit et du Temps
+│   └── budokai.*          Tenkaichi Budokai
 ├── README.md              documentation principale
 ├── HISTORIQUE_PROMPTS.md  historique des demandes utilisateur
 ├── SOURCES.md             crédits des images
 ├── tools/
-│   └── build_wiki_bank.py régénérateur de la banque Wiki
+│   └── arcade-harness.html  banc d’essai d’un mini-jeu (?game=<id>)
 └── assets/
     ├── dragon-ball-flat.svg
     └── quiz-*.jpg
 ```
+
+`app.js` est le même fichier dans les deux quiz : tout ce qui diffère (noms des modes, rangs, libellés, portraits, clé `localStorage` `dragonQuizStats`) est dans `config.js`. Chaque mini-jeu s’enregistre dans `window.QUIZ_GAMES` et reçoit du moteur un objet `ctx` (zone de jeu, questions, en-tête, minuteurs nettoyés automatiquement, fin de partie).
 
 ## Compatibilité et accessibilité
 
@@ -167,7 +145,7 @@ dragon ball/
 - Navigation utilisable au clavier avec les contrôles natifs.
 - Respect de `prefers-reduced-motion`.
 - Images de questions accompagnées d’un texte alternatif.
-- Aucun framework, tracker ou compte utilisateur. Les miniatures distantes sont chargées directement depuis leurs URL Wiki et ne sont jamais téléchargées dans le projet ; le jeu reste utilisable avec l’icône locale de secours lorsqu’elles ne répondent pas.
+- Aucun framework, tracker ou compte utilisateur. Aucune image distante.
 
 ## Règle de maintenance
 
