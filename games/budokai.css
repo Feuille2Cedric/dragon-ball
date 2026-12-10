@@ -10,9 +10,6 @@
 .budokai-tabname{display:flex;flex-direction:column;min-width:0}
 .budokai-tabname small{color:#ffb38a;font-size:11px;font-weight:900;letter-spacing:2px}
 .budokai-tabname b{font-family:var(--manga,Impact,sans-serif);font-weight:400;font-size:22px;letter-spacing:1.2px;color:var(--bk-gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.budokai-hearts{display:flex;gap:4px;font-size:22px;flex:none}
-.budokai-heart{display:inline-block;transition:transform .3s,opacity .3s}
-.budokai-heart.lost{opacity:.45;transform:scale(.82)}
 
 /* ---------- Tableau à élimination ---------- */
 .budokai-bracket{display:grid;grid-template-columns:1.15fr 1fr .95fr;gap:0 18px;padding:12px;border:1px solid #3975a9;border-radius:16px;background:linear-gradient(145deg,#0a2c56f2,#05193af2);min-width:0}
@@ -54,30 +51,92 @@
 .budokai-tiles:after{content:"";position:absolute;inset:0;background:linear-gradient(#06173055,#06173000 40%,#06173066)}
 
 /* ---------- Carte VS ---------- */
-.budokai-card{position:relative;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:18px;background:linear-gradient(145deg,#0a2c56f0,#051936f2);border:1px solid #3975a9;box-shadow:0 12px 30px #0009}
+.budokai-card{position:relative;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:18px;background:linear-gradient(145deg,#0a2c56,#051936);border:1px solid #3975a9;box-shadow:0 12px 30px #0009}
 .budokai-card.enter{animation:budokaiIn .35s ease-out}
 .budokai-context{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
 .budokai-round{padding:3px 12px;border-radius:99px;background:var(--bk-red);color:#fff;font-size:11px;font-weight:900;letter-spacing:2px;box-shadow:0 3px 0 #8f1f23}
 .budokai-context b{margin-top:6px;font-size:16px;color:#fff;line-height:1.25}
 .budokai-context small{color:#8fcdf5;font-size:12px;font-weight:700;letter-spacing:.5px}
-.budokai-ask{margin:0;text-align:center;font-family:var(--manga,Impact,sans-serif);font-size:26px;letter-spacing:1.5px;color:var(--bk-gold);text-shadow:0 3px 0 #7a3a00}
-.budokai-duel{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:10px}
-.budokai-vs{align-self:center;font-family:var(--manga,Impact,sans-serif);font-size:40px;color:#fff;text-shadow:0 3px 0 var(--bk-red),0 0 18px #ff5a1f;transform:rotate(-8deg)}
-.budokai-fighter{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:170px;padding:16px 10px 12px;
-  border:2px solid #4e8fc7;border-radius:16px;background:linear-gradient(160deg,#164d86,#0a2954);color:#fff;cursor:pointer;
-  box-shadow:0 6px 0 #04142b,0 10px 20px #0007;transition:transform .15s,border-color .15s,box-shadow .15s,background .2s,opacity .2s}
-.budokai-fighter:hover:not(:disabled){transform:translateY(-3px);border-color:var(--bk-gold);box-shadow:0 9px 0 #04142b,0 0 22px #ffc83d55}
+.budokai-ask{margin:0;text-align:center;font-family:var(--manga,Impact,sans-serif);font-size:24px;letter-spacing:1.5px;color:var(--bk-gold);text-shadow:0 3px 0 #7a3a00}
+/* Duel : deux portraits face à face, VS au centre */
+.budokai-duel{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px;isolation:isolate}
+.budokai-duel:before{content:"";position:absolute;z-index:-1;inset:-10px -6px;border-radius:18px;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg at 50% 50%,#ffffff12 0 3deg,transparent 3deg 11deg);
+  -webkit-mask:radial-gradient(circle at 50% 50%,#000 0 30%,transparent 72%);mask:radial-gradient(circle at 50% 50%,#000 0 30%,transparent 72%)}
+.budokai-vs{position:absolute;z-index:3;left:50%;top:42%;transform:translate(-50%,-50%);pointer-events:none;display:grid;place-items:center;width:84px;height:84px}
+.budokai-vs:before{content:"";position:absolute;inset:0;background:#ffc83d;clip-path:polygon(50% 0,61% 30%,96% 20%,72% 47%,100% 70%,64% 68%,58% 100%,44% 72%,10% 92%,30% 62%,0 40%,35% 36%);filter:drop-shadow(0 0 10px #ff8a00)}
+.budokai-vs span{position:relative;font-family:var(--manga,Impact,sans-serif);font-size:38px;color:#fff;text-shadow:0 3px 0 var(--bk-red),2px 0 0 #8f1f23,-2px 0 0 #8f1f23,0 -2px 0 #8f1f23;transform:rotate(-8deg)}
+.budokai-fighter{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;padding:0;overflow:visible;
+  border:3px solid #4e8fc7;border-radius:16px;background:linear-gradient(180deg,#1b5c9e,#0a2954 75%);color:#fff;cursor:pointer;
+  box-shadow:0 6px 0 #04142b,0 10px 20px #0007;transition:transform .15s,border-color .15s,box-shadow .15s,background .2s,opacity .25s,filter .25s}
+.budokai-fighter.right{background:linear-gradient(180deg,#9e2a1b,#3a0f0a 75%);border-color:#d2604a}
+.budokai-fighter:hover:not(:disabled){transform:translateY(-3px);border-color:var(--bk-gold);box-shadow:0 9px 0 #04142b,0 0 22px #ffc83d66}
 .budokai-fighter:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #04142b}
 .budokai-fighter:disabled{cursor:default}
-.budokai-fname{font-family:var(--manga,Impact,sans-serif);font-size:23px;letter-spacing:1px;line-height:1.05;text-align:center;overflow-wrap:anywhere}
-.budokai-key{color:#7fb3dc;font-size:11px;font-weight:800;letter-spacing:1px}
-.budokai-fighter.winner{border-color:#3fdc8a;background:linear-gradient(160deg,#1c8a57,#0e4d31);box-shadow:0 6px 0 #062a1a,0 0 26px #3fdc8a66}
-.budokai-fighter.winner:after{content:"VAINQUEUR";position:absolute;top:-11px;left:50%;transform:translateX(-50%);padding:2px 10px;border-radius:99px;background:#3fdc8a;color:#062a1a;font-size:11px;font-weight:900;letter-spacing:1.5px;white-space:nowrap}
-.budokai-fighter.loser{opacity:.55;filter:grayscale(.6)}
-.budokai-fighter.loser.picked{opacity:1;filter:none;border-color:#ff5a64;background:linear-gradient(160deg,#8d2a33,#4a1219)}
-.budokai-fighter.picked:before{content:"TON CHOIX";position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);padding:2px 9px;border-radius:99px;background:#fff;color:#061730;font-size:11px;font-weight:900;letter-spacing:1px;white-space:nowrap}
-.budokai-fighter.winner .budokai-medal{animation:budokaiWin .6s ease-out}
-.budokai-fighter.loser:not(.picked) .budokai-key,.budokai-fighter:disabled .budokai-key{visibility:hidden}
+.budokai-portrait{position:relative;display:block;height:230px;border-radius:13px 13px 0 0;overflow:hidden;
+  background:radial-gradient(circle at 50% 70%,var(--fc) 0,transparent 62%),repeating-conic-gradient(from 0deg at 50% 65%,#ffffff10 0 4deg,transparent 4deg 12deg)}
+.budokai-portrait img{position:absolute;inset:8px 4px 0;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 6px 10px #000a);user-select:none}
+.budokai-fighter.right .budokai-portrait img{transform:scaleX(-1)}
+.budokai-fallback{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;place-items:center;width:110px;height:110px;border-radius:50%;font-size:56px;
+  background:radial-gradient(circle at 35% 28%,#ffffff55,transparent 45%),var(--fc,#ff8a00);border:3px solid #ffffffaa;box-shadow:0 3px 8px #0008,inset 0 -6px 10px #0005}
+.budokai-portrait.noimg img{display:none}
+.budokai-portrait.noimg .budokai-fallback{display:grid}
+.budokai-fname{display:block;padding:8px 6px 10px;font-family:var(--manga,Impact,sans-serif);font-size:23px;letter-spacing:1px;line-height:1.05;text-align:center;overflow-wrap:anywhere;background:#000a;border-radius:0 0 13px 13px}
+.budokai-key{position:absolute;top:8px;left:8px;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#061d3dcc;color:#cfe3f7;font-size:14px;font-weight:900}
+.budokai-fighter.right .budokai-key{left:auto;right:8px}
+.budokai-fighter.winner{border-color:#3fdc8a;box-shadow:0 6px 0 #062a1a,0 0 30px #3fdc8a88}
+.budokai-fighter.winner .budokai-fname{background:#0e4d31e6}
+.budokai-fighter.winner:after{content:"VAINQUEUR";position:absolute;z-index:4;top:-12px;left:50%;transform:translateX(-50%);padding:2px 10px;border-radius:99px;background:#3fdc8a;color:#062a1a;font-size:11px;font-weight:900;letter-spacing:1.5px;white-space:nowrap}
+.budokai-fighter.loser{opacity:.6;filter:grayscale(.85) brightness(.8)}
+.budokai-fighter.loser.picked{opacity:1;filter:grayscale(.4);border-color:#ff5a64}
+.budokai-fighter.picked:before{content:"TON CHOIX";position:absolute;z-index:4;bottom:-11px;left:50%;transform:translateX(-50%);padding:2px 9px;border-radius:99px;background:#fff;color:#061730;font-size:11px;font-weight:900;letter-spacing:1px;white-space:nowrap}
+.budokai-fighter:disabled .budokai-key{visibility:hidden}
+/* Entrée et impact */
+.budokai-card.enter .budokai-fighter.left{animation:budokaiFromL .45s cubic-bezier(.2,.9,.3,1.2)}
+.budokai-card.enter .budokai-fighter.right{animation:budokaiFromR .45s cubic-bezier(.2,.9,.3,1.2)}
+.budokai-card.enter .budokai-vs{animation:budokaiSlam .5s .25s both cubic-bezier(.2,1.6,.4,1)}
+.budokai-duel.impact.win-left .budokai-fighter.loser{animation:budokaiHitR .45s ease-out}
+.budokai-duel.impact.win-right .budokai-fighter.loser{animation:budokaiHitL .45s ease-out}
+.budokai-duel.impact .budokai-fighter.winner .budokai-portrait img{animation:budokaiWinImg .5s ease-out}
+.budokai-duel.impact:after{content:"";position:absolute;z-index:5;inset:0;border-radius:16px;pointer-events:none;background:radial-gradient(circle at 50% 45%,#fff 0,#fff8 18%,transparent 55%);animation:budokaiFlash .45s ease-out forwards}
+
+/* Chrono */
+.budokai-clock{position:relative;height:14px;border-radius:99px;background:#03142b;border:1px solid #2f6596;overflow:hidden}
+.budokai-clock i{position:absolute;inset:0 auto 0 0;width:100%;background:linear-gradient(90deg,#ff7d12,#ffe04b);transition:width .1s linear}
+.budokai-clock span{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000}
+.budokai-clock.hurry i{background:linear-gradient(90deg,#ff3b3b,#ff8a00)}
+.budokai-clock.hurry:not(.stopped){animation:budokaiPulse .5s infinite alternate}
+.budokai-clock.stopped i{filter:grayscale(.7)}
+
+/* Mise */
+.budokai-bet{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+.budokai-bet>span{color:#ffb38a;font-size:12px;font-weight:900;letter-spacing:2px}
+.budokai-chip{min-width:62px;min-height:44px;padding:6px 10px;border:2px solid #7a5a1a;border-radius:99px;background:radial-gradient(circle at 35% 30%,#4a3a12,#241a05);color:#ffe29a;font-family:var(--manga,Impact,sans-serif);font-size:22px;letter-spacing:1px;cursor:pointer;transition:transform .12s,box-shadow .12s,background .12s}
+.budokai-chip small{font-family:Rubik,system-ui,sans-serif;font-size:11px;font-weight:900}
+.budokai-chip:hover:not(:disabled){transform:translateY(-2px)}
+.budokai-chip.on{background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc83d 45%,#e07a00);color:#3a1d00;border-color:#fff2c0;box-shadow:0 0 16px #ffb000aa}
+.budokai-chip:disabled{opacity:.35;cursor:default}
+.budokai-chip.on:disabled{opacity:.9}
+.budokai-bet-hint{flex-basis:100%;text-align:center;color:#9fc6e8;font-size:12px;font-style:normal}
+.budokai-bet-hint b{color:#7dffbc}
+.budokai-bet-hint b.neg{color:#ff9aa2}
+
+/* Jauge de Ki */
+.budokai-ki{display:flex;align-items:center;gap:8px;flex:none}
+.budokai-ki-label{color:#7fe3ff;font-size:11px;font-weight:900;letter-spacing:2px}
+.budokai-ki-bar{display:block;width:clamp(70px,18vw,150px);height:12px;border-radius:99px;background:#03142b;border:1px solid #2f6596;overflow:hidden}
+.budokai-ki-bar i{display:block;height:100%;background:linear-gradient(90deg,#3ad0ff,#b8f3ff);box-shadow:0 0 10px #7fe3ff;transition:width .4s}
+.budokai-ki b{min-width:28px;font-family:var(--manga,Impact,sans-serif);font-weight:400;font-size:26px;color:#bff3ff;text-shadow:0 0 12px #3ad0ff}
+.budokai-ki.low .budokai-ki-bar i{background:linear-gradient(90deg,#ff3b3b,#ff8a00);box-shadow:0 0 10px #ff5a1f}
+.budokai-ki.low b{color:#ffb0a0;text-shadow:0 0 12px #ff3b3b}
+
+/* Match surprise */
+.budokai-surprise-tag{align-self:center;padding:4px 14px;border-radius:99px;background:linear-gradient(90deg,#7a2cff,#e5484d);color:#fff;font-size:12px;font-weight:900;letter-spacing:1px;text-align:center;box-shadow:0 0 18px #a04aff88}
+.budokai-ref.surprise{border-color:#a04aff;box-shadow:0 0 24px #7a2cff44}
+.budokai-kigain,.budokai-kiloss{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:99px;font-size:13px}
+.budokai-kigain{background:#7fe3ff;color:#03263a}
+.budokai-kiloss{background:#ff5a64;color:#fff}
+.budokai-speed{display:block;margin-top:3px;color:#ffd98a;font-size:12px;font-weight:700}
 
 /* Médaillons */
 .budokai-medal{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;font-size:21px;line-height:1;
@@ -124,6 +183,14 @@
 /* ---------- Animations ---------- */
 @keyframes budokaiIn{from{opacity:0;transform:translateY(8px) scale(.98)}}
 @keyframes budokaiPop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes budokaiFromL{from{transform:translateX(-60px) rotate(-4deg);opacity:0}}
+@keyframes budokaiFromR{from{transform:translateX(60px) rotate(4deg);opacity:0}}
+@keyframes budokaiSlam{from{transform:translate(-50%,-50%) scale(3);opacity:0}}
+@keyframes budokaiHitL{0%{transform:none}25%{transform:translateX(14px) rotate(3deg)}50%{transform:translateX(-8px)}100%{transform:none}}
+@keyframes budokaiHitR{0%{transform:none}25%{transform:translateX(-14px) rotate(-3deg)}50%{transform:translateX(8px)}100%{transform:none}}
+@keyframes budokaiWinImg{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes budokaiFlash{from{opacity:1}to{opacity:0}}
+@keyframes budokaiPulse{to{box-shadow:0 0 12px #ff3b3b}}
 @keyframes budokaiWin{0%{transform:scale(1)}40%{transform:scale(1.25) rotate(-6deg)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){
   .arcade-body[data-game="budokai"] *{animation:none!important;transition:none!important}
@@ -139,11 +206,17 @@
   .budokai-trophy{font-size:20px}
   .budokai-arena{padding:14px 10px;border-width:2px}
   .budokai-card{padding:12px;gap:10px}
-  .budokai-duel{gap:6px}
-  .budokai-vs{font-size:28px}
-  .budokai-fighter{min-height:140px;padding:14px 6px 12px}
+  .budokai-duel{gap:8px}
+  .budokai-vs{width:64px;height:64px}
+  .budokai-vs span{font-size:28px}
+  .budokai-portrait{height:180px}
+  .budokai-fallback{width:84px;height:84px;font-size:42px}
   .budokai-medal.big{width:58px;height:58px;font-size:29px}
-  .budokai-fname{font-size:19px}
+  .budokai-fname{font-size:18px;padding:7px 4px 9px}
+  .budokai-chip{min-width:56px}
+  .budokai-ki b{font-size:22px}
+  .budokai-top{padding:8px 10px}
+  .budokai-tabname b{font-size:19px}
   .budokai-ask{font-size:22px}
   .budokai-context b{font-size:15px}
   .budokai-intro{padding:14px}

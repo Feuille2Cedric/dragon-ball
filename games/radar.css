@@ -50,7 +50,7 @@
 
 /* ---------- Scène (ciel) ---------- */
 .arcade-body[data-game="radar"] .radar-stage{position:relative;border-radius:22px;padding:14px;background:radial-gradient(circle at 50% 0,#1d6fb5 0,#0b3768 45%,#061a37 100%);border:1px solid #2f679b;overflow:hidden;transition:background 1.6s}
-.arcade-body[data-game="radar"] .radar-stage.radar-night{background:radial-gradient(circle,#fffc 0 1px,#0000 1.6px) 13px 7px/97px 89px,radial-gradient(circle,#fff7 0 .8px,#0000 1.3px) 41px 52px/131px 113px,radial-gradient(circle,#cfe 0 1.2px,#0000 1.8px) 70px 23px/173px 151px,radial-gradient(circle at 50% 30%,#1c2a1a 0,#0a0d1c 55%,#020208 100%);border-color:#2f5d38;min-height:560px}
+.arcade-body[data-game="radar"] .radar-stage.radar-night{background:radial-gradient(circle,#fffc 0 1px,#0000 1.6px) 13px 7px/97px 89px,radial-gradient(circle,#fff7 0 .8px,#0000 1.3px) 41px 52px/131px 113px,radial-gradient(circle,#cfe 0 1.2px,#0000 1.8px) 70px 23px/173px 151px,radial-gradient(circle at 50% 30%,#10180f 0,#05060d 55%,#000 100%);border-color:#2f5d38;min-height:560px}
 
 /* ---------- Le Dragon Radar ---------- */
 .arcade-body[data-game="radar"] .radar-device{position:relative;margin:18px auto 0;width:min(100%,470px);padding:20px 20px 14px;border-radius:44px;
@@ -137,7 +137,8 @@
 /* ---------- Invocation de Shenron ---------- */
 .arcade-body[data-game="radar"] .radar-summon{position:relative;min-height:530px;display:flex;flex-direction:column;align-items:center;text-align:center}
 .arcade-body[data-game="radar"] .radar-flash{position:absolute;inset:-14px;pointer-events:none;z-index:5;background:#eaffd8;opacity:0}
-.arcade-body[data-game="radar"] .radar-summon.is-rising .radar-flash{animation:radarFlash 1.2s ease-out}
+.arcade-body[data-game="radar"] .radar-summon.is-storm .radar-flash{animation:radarFlash 1.2s ease-out}
+.arcade-body[data-game="radar"] .radar-summon.is-rising .radar-flash{animation:radarFlash2 1.4s ease-out}
 .arcade-body[data-game="radar"] .radar-summon-call{position:relative;z-index:3;margin:6px 0 0;font-family:var(--manga,Impact,sans-serif);font-size:clamp(20px,5vw,26px);letter-spacing:1px;color:#ffd43b;text-shadow:0 2px 0 #000,0 0 18px #ffb00088}
 .arcade-body[data-game="radar"] .radar-circle{position:relative;z-index:2;width:210px;height:210px;margin:12px auto 0;transition:transform 1s,opacity 1s}
 .arcade-body[data-game="radar"] .radar-circle .radar-ball{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;animation:radarCharge 1s ease-in-out infinite alternate}
@@ -149,7 +150,7 @@
 .arcade-body[data-game="radar"] .radar-circle .radar-ball:nth-child(6){transform:translate(-76px,17px)}
 .arcade-body[data-game="radar"] .radar-circle .radar-ball:nth-child(7){transform:translate(-61px,-49px)}
 .arcade-body[data-game="radar"] .radar-circle:after{content:"";position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-45px;border-radius:50%;background:radial-gradient(#fffbe0,#ffd23e66 40%,#ff9a1a00 70%);animation:radarCore 1s ease-in-out infinite alternate}
-.arcade-body[data-game="radar"] .radar-shenron{position:absolute;left:50%;top:30px;z-index:1;width:min(330px,92%);transform:translate(-50%,40px);opacity:0;pointer-events:none;filter:drop-shadow(0 0 16px #5dff9a88)}
+.arcade-body[data-game="radar"] .radar-shenron{position:absolute;left:50%;top:18px;z-index:2;width:min(380px,96%);transform:translate(-50%,30px) scale(.55);opacity:0;pointer-events:none;filter:drop-shadow(0 0 16px #5dff9a88)}
 .arcade-body[data-game="radar"] .radar-shenron-svg{display:block;width:100%;height:auto;overflow:visible}
 .arcade-body[data-game="radar"] .radar-shen-outline{fill:none;stroke:#063b18;stroke-width:34;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
 .arcade-body[data-game="radar"] .radar-shen-main{fill:none;stroke:url(#radarShenBody);stroke-width:26;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
@@ -164,8 +165,8 @@
 .arcade-body[data-game="radar"] .radar-shen-brow{fill:#0e6b2c}
 .arcade-body[data-game="radar"] .radar-shen-eye{fill:url(#radarShenEye);filter:drop-shadow(0 0 5px #ff3b2f)}
 .arcade-body[data-game="radar"] .radar-shen-whisker{fill:none;stroke:#e5f28a;stroke-width:2.5;stroke-linecap:round}
-.arcade-body[data-game="radar"] .radar-summon.is-rising .radar-circle{transform:translateY(250px) scale(.62);opacity:.9}
-.arcade-body[data-game="radar"] .radar-summon.is-rising .radar-shenron{opacity:1;transform:translate(-50%,0);transition:opacity .6s,transform 1.6s ease-out}
+.arcade-body[data-game="radar"] .radar-summon.is-rising .radar-circle{transform:translateY(270px) scale(.5);opacity:.9}
+.arcade-body[data-game="radar"] .radar-summon.is-rising .radar-shenron{opacity:1;transform:translate(-50%,0) scale(1);transition:opacity .9s,transform 1.8s cubic-bezier(.2,.9,.3,1);animation:radarAura 2.4s ease-in-out 1.6s infinite alternate}
 .arcade-body[data-game="radar"] .radar-summon.is-rising .radar-shen-outline,
 .arcade-body[data-game="radar"] .radar-summon.is-rising .radar-shen-main{animation:radarDraw 1.6s ease-out forwards}
 .arcade-body[data-game="radar"] .radar-summon.is-rising .radar-shen-belly,
@@ -189,6 +190,30 @@
 .arcade-body[data-game="radar"] .radar-wish .primary-btn{margin-top:14px}
 .arcade-body[data-game="radar"] .radar-summon.is-gone .radar-shenron{opacity:0;transform:translate(-50%,-30px) scale(.9);transition:opacity 1.4s,transform 1.4s}
 .arcade-body[data-game="radar"] .radar-stage.radar-night:has(.is-gone){background:radial-gradient(circle at 50% 0,#1d6fb5 0,#0b3768 45%,#061a37 100%)}
+
+/* Orage, colonne de lumière, image optionnelle */
+.arcade-body[data-game="radar"] .radar-summon.is-storm .radar-circle .radar-ball{animation:radarCharge .35s ease-in-out infinite alternate}
+.arcade-body[data-game="radar"] .radar-bolts{position:absolute;inset:0;pointer-events:none;z-index:4}
+.arcade-body[data-game="radar"] .radar-bolts i{position:absolute;top:-14px;width:46px;height:62%;opacity:0;background:linear-gradient(#fffef0,#d9ff9a);filter:drop-shadow(0 0 8px #eaffb0) drop-shadow(0 0 18px #9dff6a);
+  clip-path:polygon(48% 0,62% 0,50% 30%,70% 30%,34% 66%,46% 40%,26% 40%)}
+.arcade-body[data-game="radar"] .radar-bolts i:nth-child(1){left:12%;transform:rotate(-8deg)}
+.arcade-body[data-game="radar"] .radar-bolts i:nth-child(2){right:10%;height:48%;transform:scaleX(-1) rotate(-6deg)}
+.arcade-body[data-game="radar"] .radar-summon.is-storm .radar-bolts i:nth-child(1){animation:radarBolt 1.1s ease-out}
+.arcade-body[data-game="radar"] .radar-summon.is-storm .radar-bolts i:nth-child(2){animation:radarBolt 1.1s ease-out .35s}
+.arcade-body[data-game="radar"] .radar-summon.is-rising .radar-bolts i:nth-child(2){animation:radarBolt 1s ease-out .1s}
+.arcade-body[data-game="radar"] .radar-beam{position:absolute;left:50%;top:-14px;z-index:1;width:120px;height:330px;margin-left:-60px;pointer-events:none;transform-origin:50% 100%;transform:scaleY(0);opacity:0;
+  background:linear-gradient(90deg,#ffd23e00,#ffd23e66 25%,#fff7c8 50%,#ffd23e66 75%,#ffd23e00);filter:blur(2px);mask-image:linear-gradient(#0000,#000 30%)}
+.arcade-body[data-game="radar"] .radar-summon.is-beam .radar-beam{opacity:1;transform:scaleY(1);transition:transform 1s cubic-bezier(.3,.8,.3,1),opacity .3s;animation:radarBeam .5s ease-in-out 1s infinite alternate}
+.arcade-body[data-game="radar"] .radar-summon.is-wish .radar-beam{opacity:.35;transition:opacity 1s}
+.arcade-body[data-game="radar"] .radar-summon.is-beam .radar-circle:after{animation:radarCore .3s ease-in-out infinite alternate;transform:scale(1.6)}
+.arcade-body[data-game="radar"] .radar-shenron-img{display:block;width:100%;height:auto;max-height:440px;object-fit:contain}
+.arcade-body[data-game="radar"] .radar-shenron-backup{display:none}
+.arcade-body[data-game="radar"] .radar-shenron.is-fallback .radar-shenron-img{display:none}
+.arcade-body[data-game="radar"] .radar-shenron.is-fallback .radar-shenron-backup{display:block}
+@keyframes radarBolt{0%,100%{opacity:0}8%{opacity:1}20%{opacity:.2}30%{opacity:.9}55%{opacity:0}}
+@keyframes radarBeam{to{filter:blur(4px) brightness(1.25)}}
+@keyframes radarAura{from{filter:drop-shadow(0 0 14px #5dff9a88)}to{filter:drop-shadow(0 0 30px #8dffb8) drop-shadow(0 0 60px #ffd23e55)}}
+@keyframes radarFlash2{0%{opacity:0}10%{opacity:1}100%{opacity:0}}
 
 /* ---------- Animations ---------- */
 @keyframes radarSweep{to{transform:rotate(360deg)}}
@@ -233,4 +258,5 @@
   .arcade-body[data-game="radar"] .radar-summon.is-rising .radar-shen-head{opacity:1}
   .arcade-body[data-game="radar"] .radar-ball-big.is-fleeing{opacity:0}
   .arcade-body[data-game="radar"] .radar-puff{opacity:1}
+  .arcade-body[data-game="radar"] .radar-bolts{display:none}
 }

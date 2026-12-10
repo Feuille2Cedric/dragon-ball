@@ -90,6 +90,16 @@
     '<path class="radar-shen-whisker" d="M58 4 Q 96 -6 112 -46"/><path class="radar-shen-whisker" d="M54 14 Q 98 22 110 64"/>' +
     "</g></svg>";
 
+  // Visuel optionnel de Shenron (lien direct, aucune image dans le dépôt). Vide = dragon SVG original.
+  // Si l'image ne charge pas, le dragon SVG prend le relais automatiquement.
+  const SHENRON_IMG = "https://static.wikia.nocookie.net/dragonball/images/1/12/Shenron.png/revision/latest?cb=20150401085211&path-prefix=fr";
+  function shenronVisual() {
+    const svg = SHENRON_SVG;
+    if (!SHENRON_IMG) return svg;
+    return '<img class="radar-shenron-img" src="' + SHENRON_IMG + '" alt="Shenron" referrerpolicy="origin" decoding="async">' +
+      '<div class="radar-shenron-backup">' + svg + "</div>";
+  }
+
   const WISHES = [
     { label: "Ressusciter tous mes amis", answer: "C'est chose faite ! Tous tes amis reviennent à la vie… le prochain combat peut commencer." },
     { label: "Une petite culotte", answer: "Hé hé… Oolong avait déjà eu cette idée. Ton vœu est exaucé ! Ne demande pas d'où elle vient." },
@@ -521,18 +531,28 @@
         const s = el("div", "radar-summon");
         s.innerHTML =
           '<div class="radar-flash" aria-hidden="true"></div>' +
+          '<div class="radar-bolts" aria-hidden="true"><i></i><i></i></div>' +
           '<div class="radar-clouds" aria-hidden="true"><i></i><i></i><i></i></div>' +
+          '<div class="radar-beam" aria-hidden="true"></div>' +
           '<p class="radar-summon-call">« Sors de là, Shenron, et exauce mon vœu ! »</p>' +
           '<div class="radar-circle">' + [1, 2, 3, 4, 5, 6, 7].map(n => ballHTML(n)).join("") + "</div>" +
-          '<div class="radar-shenron">' + SHENRON_SVG + "</div>" +
-          '<div class="radar-wish"><p class="radar-wish-q">JE PEUX EXAUCER UN VŒU, QUEL QU\'IL SOIT. ÉNONCE-LE !</p><div class="radar-wish-list"></div></div>';
+          '<div class="radar-shenron">' + shenronVisual() + "</div>" +
+          '<div class="radar-wish"><p class="radar-wish-q">JE VAIS EXAUCER TON VŒU…</p><div class="radar-wish-list"></div></div>';
         stage.appendChild(s);
         const list = s.querySelector(".radar-wish-list");
         ctx.hud({ label: "SHENRON !", score: fmt(score()) + " POINTS", timer: "⚡ " + energy, progress: 1 });
         ctx.beep(true);
         const r = stage.getBoundingClientRect();
         if (r.top < 0) stage.scrollIntoView({ block: "start", behavior: rm ? "auto" : "smooth" });
-        ctx.setTimeout(() => s.classList.add("is-rising"), wait(1400));
+        // Séquence : nuit → orage → colonne de lumière → apparition → vœux
+        const img = s.querySelector(".radar-shenron-img");
+        if (img) {
+          img.addEventListener("error", () => s.querySelector(".radar-shenron").classList.add("is-fallback"), { once: true });
+          if (img.complete && !img.naturalWidth) s.querySelector(".radar-shenron").classList.add("is-fallback");
+        }
+        ctx.setTimeout(() => s.classList.add("is-storm"), wait(900));
+        ctx.setTimeout(() => s.classList.add("is-beam"), wait(1800));
+        ctx.setTimeout(() => s.classList.add("is-rising"), wait(2600));
         ctx.setTimeout(() => {
           s.classList.add("is-wish");
           WISHES.forEach((w, k) => {
@@ -543,7 +563,7 @@
             list.appendChild(b);
             if (k === 0) b.focus({ preventScroll: true });
           });
-        }, wait(3300));
+        }, wait(4600));
       }
 
       function grant(s, w) {

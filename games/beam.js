@@ -8,26 +8,35 @@
   "use strict";
 
   // Adversaires : vitesse = fraction de la piste avalée par seconde (avant accélération).
-  // Calibrage simulé (voir rapport) : un fan à ~85 % de réussite et ~3 s par question
-  // bat presque toujours Raditz/Vegeta, souffre contre Cell/Boo, Jiren reste un défi.
+  // Calibrage simulé (voir rapport) : un bon joueur bat Raditz à coup sûr et Jiren ~4 fois sur 10.
+  // À partir de Freezer, 3 choix au lieu de 2 (choices).
+  // Visuels : artworks détourés du wiki fan français (lien direct, aucune image dans le dépôt),
+  // chargés avec referrerpolicy="origin" ; repli automatique sur l'emoji si l'image échoue.
+  const WIKI = "https://static.wikia.nocookie.net/dragonball/images/";
   const FOES = [
-    { name: "Raditz", epithet: "Le grand frère venu de l'espace", attack: "Rafale de ki", face: "🐒",
-      color: "#ff8a3d", speed: 0.008, levels: ["facile"], surge: false },
-    { name: "Vegeta", epithet: "Le prince des Saiyans", attack: "Galick Ho", face: "👑",
-      color: "#a865ff", speed: 0.011, levels: ["facile", "moyen"], surge: true },
-    { name: "Freezer", epithet: "L'empereur de l'univers", attack: "Rayon de la mort", face: "❄️",
-      color: "#ff4fd8", speed: 0.0135, levels: ["moyen"], surge: true },
-    { name: "Cell", epithet: "La forme parfaite", attack: "Kamehameha", face: "🦗",
-      color: "#8cff4a", speed: 0.016, levels: ["moyen", "difficile"], surge: true },
-    { name: "Majin Boo", epithet: "Le démon rose de Bibidi", attack: "Rayon bonbon", face: "🍬",
-      color: "#ff8ac4", speed: 0.018, levels: ["difficile"], surge: true },
-    { name: "Jiren", epithet: "Le plus fort de l'univers 11", attack: "Onde de ki", face: "💪",
-      color: "#ff3346", speed: 0.020, levels: ["difficile", "impossible"], surge: true }
+    { name: "Raditz", epithet: "Le grand frère venu de l'espace", attack: "Rafale de ki", the: "la Rafale de ki", face: "🐒",
+      img: WIKI + "4/43/Raditz_HD.png/revision/latest?cb=20170917203731&path-prefix=fr",
+      color: "#ff8a3d", speed: 0.008, levels: ["moyen"], choices: 2, surge: false },
+    { name: "Vegeta", epithet: "Le prince des Saiyans", attack: "Galick Ho", the: "le Galick Ho", face: "👑",
+      img: WIKI + "e/e3/Scouter_vegeta.png/revision/latest/scale-to-width-down/600?cb=20170710171758&path-prefix=fr",
+      color: "#a865ff", speed: 0.011, levels: ["moyen", "difficile"], choices: 2, surge: true },
+    { name: "Freezer", epithet: "L'empereur de l'univers", attack: "Rayon de la mort", the: "le Rayon de la mort", face: "❄️",
+      img: WIKI + "a/a0/2204548-frieza_final_form.png/revision/latest/scale-to-width-down/600?cb=20170720190747&path-prefix=fr",
+      color: "#ff4fd8", speed: 0.012, levels: ["difficile"], choices: 3, surge: true },
+    { name: "Cell", epithet: "La forme parfaite", attack: "Kamehameha", the: "le Kamehameha", face: "🦗",
+      img: WIKI + "9/94/Cell_%28Forme_parfaite%29.png/revision/latest/scale-to-width-down/600?cb=20190217200359&path-prefix=fr",
+      color: "#8cff4a", speed: 0.0135, levels: ["difficile"], choices: 3, surge: true },
+    { name: "Majin Boo", epithet: "Le démon rose de Bibidi", attack: "Rayon bonbon", the: "le Rayon bonbon", face: "🍬",
+      img: WIKI + "3/3f/Majin_Boo_gros_%28artwork_Dokkan%29.png/revision/latest?cb=20201119110926&path-prefix=fr",
+      color: "#ff8ac4", speed: 0.014, levels: ["difficile", "impossible"], choices: 3, surge: true },
+    { name: "Jiren", epithet: "Le plus fort de l'univers 11", attack: "Onde de ki", the: "l'Onde de ki", face: "💪",
+      img: WIKI + "0/01/JRDBZDB.png/revision/latest?cb=20180809181938&path-prefix=fr",
+      color: "#ff3346", speed: 0.0135, levels: ["impossible"], choices: 3, surge: true }
   ];
 
   const RAMP = 60;          // accélération : ×(1 + t/RAMP), plafonnée
   const RAMP_MAX = 1.8;
-  const PUSH = 0.15;        // poussée d'une bonne réponse
+  const PUSH = 0.18;        // poussée d'une bonne réponse
   const PUSH_STREAK = 0.02; // + par bonne réponse d'affilée (max 5)
   const PUSH_FAST = 0.02;   // bonus si réponse en moins de 2,2 s
   const RECOIL = 0.075;     // recul d'une mauvaise réponse
@@ -81,7 +90,7 @@
           <div class="beam-tag beam-tag-me"><b>SON GOKU</b><small>KAMEHAMEHA</small></div>
           <div class="beam-tag beam-tag-opp"><b class="beam-foe-name"></b><small class="beam-foe-attack"></small></div>
           <div class="beam-player"><div class="beam-player-aura"></div><div class="beam-player-img"></div></div>
-          <div class="beam-opp"><div class="beam-opp-aura"></div><span class="beam-opp-face"></span></div>
+          <div class="beam-opp"><div class="beam-opp-aura"></div><span class="beam-opp-face"></span><img class="beam-opp-img" alt="" referrerpolicy="origin" decoding="async"></div>
           <div class="beam-track">
             <div class="beam-ray beam-ray-me"><i></i></div>
             <div class="beam-ray beam-ray-opp"><i></i></div>
@@ -101,12 +110,25 @@
 
     function foe() { return FOES[S.round]; }
 
+    // Image du wiki avec repli emoji : la classe beam-has-img n'est posée qu'une fois l'image chargée.
+    function attachPortrait(img, holder, f) {
+      holder.classList.remove("beam-has-img");
+      img.referrerPolicy = "origin";
+      img.onload = () => { if (img.naturalWidth > 0) holder.classList.add("beam-has-img"); };
+      img.onerror = () => { holder.classList.remove("beam-has-img"); };
+      if (img.getAttribute("src") !== f.img) img.src = f.img;
+      else if (img.complete && img.naturalWidth > 0) holder.classList.add("beam-has-img");
+    }
+    // Préchargement discret des 6 portraits
+    FOES.forEach(f => { const im = new Image(); im.referrerPolicy = "origin"; im.src = f.img; });
+
     function setFoeVisual() {
       const f = foe();
       wrap.style.setProperty("--opp", f.color);
       $(".beam-foe-name").textContent = f.name.toUpperCase();
       $(".beam-foe-attack").textContent = f.attack.toUpperCase();
       $(".beam-opp-face").textContent = f.face;
+      attachPortrait($(".beam-opp-img"), $(".beam-opp"), f);
       arena.classList.remove("beam-ko-opp", "beam-ko-me");
     }
 
@@ -196,17 +218,20 @@
       stage.innerHTML = `
         <div class="beam-card">
           <p class="beam-kicker">${first ? "BRAS DE FER D'ÉNERGIE" : `ADVERSAIRE ${S.round + 1}/6`}</p>
-          <h3 class="beam-vs"><span>${f.face}</span> ${esc(f.name.toUpperCase())}</h3>
+          <div class="beam-vs-pic"><span>${f.face}</span><img alt="${esc(f.name)}" referrerpolicy="origin" decoding="async"></div>
+          <h3 class="beam-vs">${esc(f.name.toUpperCase())}</h3>
           <p class="beam-epithet">${esc(f.epithet)} • attaque : <b>${esc(f.attack)}</b></p>
           ${first ? `<ul class="beam-rules">
             <li><b>${esc(f.name)}</b> pousse sans arrêt, de plus en plus fort.</li>
             <li>Bonne réponse = grosse poussée du Kamehameha. Enchaîne pour pousser encore plus fort !</li>
             <li>Erreur = recul. Si la boule d'énergie t'atteint, c'est fini.</li>
-            <li>Clavier : <kbd>←</kbd>/<kbd>A</kbd> à gauche, <kbd>→</kbd>/<kbd>B</kbd> à droite.</li>
-          </ul>` : `<p class="beam-hint">Il pousse plus vite que le précédent${f.surge ? " et passe parfois à pleine puissance" : ""}. Tiens bon !</p>`}
+            <li>À partir de Freezer : 3 réponses au lieu de 2, et des questions de plus en plus pointues.</li>
+            <li>Clavier : <kbd>←</kbd> <kbd>→</kbd> ou <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> (ou <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd>).</li>
+          </ul>` : `<p class="beam-hint">Il pousse plus fort que le précédent${f.surge ? " et passe parfois à pleine puissance" : ""}.${f.choices > 2 ? " <b>3 réponses possibles !</b>" : ""} Tiens bon !</p>`}
           <button type="button" class="primary-btn beam-go">${first ? "C'EST PARTI !" : "AU COMBAT !"}</button>
         </div>`;
       stage.querySelector(".beam-go").addEventListener("click", beginRound);
+      attachPortrait(stage.querySelector(".beam-vs-pic img"), stage.querySelector(".beam-vs-pic"), f);
       S.pos = START; S.t = 0; S.shownTimer = -1;
       setFoeVisual();
       hud();
@@ -233,9 +258,8 @@
       if (S.phase !== "fight") return;
       const q = pickQuestion(foe().levels);
       if (!q) { roundLost(); return; }
-      const wrongs = q.options.filter(o => o !== q.answer);
-      const wrong = wrongs[Math.floor(Math.random() * wrongs.length)];
-      const opts = ctx.shuffle([q.answer, wrong]);
+      const wrongs = ctx.shuffle(q.options.filter(o => o !== q.answer));
+      const opts = ctx.shuffle([q.answer].concat(wrongs.slice(0, foe().choices - 1)));
       S.q = { q, opts, ok: opts.indexOf(q.answer) };
       S.locked = false;
       S.qShownAt = performance.now();
@@ -244,9 +268,9 @@
           <div class="beam-qmeta"><span>${esc(q.category || "Quiz")}</span><span class="beam-diff beam-diff-${esc(q.difficulty || "")}">${esc(q.difficulty || "")}</span>
             <span class="beam-streak${S.streak >= 2 ? " on" : ""}">SÉRIE ×${S.streak}</span></div>
           <p class="beam-q">${esc(q.question)}</p>
-          <div class="beam-choices">
+          <div class="beam-choices beam-n${opts.length}">
             ${opts.map((o, i) => `<button type="button" class="answer beam-choice" data-i="${i}">
-              <b>${i ? "B" : "A"}</b><span>${esc(o)}</span><kbd>${i ? "→" : "←"}</kbd></button>`).join("")}
+              <b>${"ABC"[i]}</b><span>${esc(o)}</span><kbd>${opts.length === 2 ? (i ? "→" : "←") : i + 1}</kbd></button>`).join("")}
           </div>
           <p class="beam-feedback" aria-live="polite"></p>
         </div>`;
@@ -351,8 +375,8 @@
         message: victory
           ? "Ton Kamehameha a écrasé les six adversaires. Le guerrier le plus fort, c'est toi !"
           : S.won
-            ? `Tu as repoussé ${S.won} adversaire${S.won > 1 ? "s" : ""} avant de céder face au ${f.attack} de ${f.name}.`
-            : `Le ${f.attack} de ${f.name} a eu raison de ton Kamehameha. Entraîne-toi et reviens !`,
+            ? `Tu as repoussé ${S.won} adversaire${S.won > 1 ? "s" : ""} avant de céder face à ${f.the} de ${f.name}.`
+            : `${f.the.charAt(0).toUpperCase() + f.the.slice(1)} de ${f.name} a eu raison de ton Kamehameha. Entraîne-toi et reviens !`,
         score: S.score,
         details: [
           { value: `${S.won}/6`, label: "ADVERSAIRES" },
@@ -368,8 +392,14 @@
       const k = e.key;
       if (S.phase === "fight") {
         let i = -1;
-        if (k === "ArrowLeft" || k === "a" || k === "A") i = 0;
-        else if (k === "ArrowRight" || k === "b" || k === "B") i = 1;
+        const n = S.q ? S.q.opts.length : 2;
+        const low = k.length === 1 ? k.toLowerCase() : k;
+        if (k === "ArrowLeft") i = 0;
+        else if (k === "ArrowRight") i = n - 1;
+        else if ((k === "ArrowUp" || k === "ArrowDown") && n === 3) i = 1;
+        else if ("123".includes(low) && low.length === 1) i = +low - 1;
+        else if ("abc".includes(low) && low.length === 1) i = "abc".indexOf(low);
+        if (i >= n) i = -1;
         if (i >= 0) { e.preventDefault(); answer(i); }
       } else if ((S.phase === "intro" || S.phase === "won") && (k === "Enter" || k === " ")) {
         const go = stage.querySelector(".beam-go");

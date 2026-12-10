@@ -1,13 +1,16 @@
 /* =====================================================================
    TENKAICHI BUDOKAI — « Qui l'emporte ? »
    Tableau à élimination (quarts → demies → finale) × 3 tableaux.
-   Chaque match = un vrai combat canon (DB, DBZ, DBS) : le joueur désigne
-   le vainqueur. 3 cœurs, une erreur = −1 cœur.
+   Chaque match = un vrai combat canon (DB, DBZ, DBS) : le joueur MISE
+   1 à 3 points de Ki sur le vainqueur canon, en 10 secondes maximum.
+   Juste = mise doublée (+mise), faux = mise perdue (−mise). 10 Ki au départ, 0 Ki = éliminé.
+   Des « matchs surprise » (le favori a mordu la poussière) se cachent
+   dans chaque tableau : gains doublés pour qui flaire le piège.
    ===================================================================== */
 (function () {
   "use strict";
 
-  /* ---------- Combattants : emoji + couleur de médaillon ---------- */
+  /* ---------- Repli : emoji + couleur de médaillon ---------- */
   const F = {
     "Son Goku": ["☁️", "#ff8a00"], "Vegeta": ["👑", "#2f62d8"], "Son Gohan": ["📚", "#8a4bd6"],
     "Ma Junior": ["🧘", "#2f9e57"], "Piccolo Daimao": ["👹", "#1f7a43"], "Krilin": ["🥚", "#e0702a"],
@@ -29,8 +32,72 @@
     "Moro": ["🐐", "#5a5a6a"]
   };
 
+  /* ---------- Portraits : wiki fan français Dragon Ball (lien direct, sans referrer) ----------
+     Clé « Nom#variante » pour adapter le portrait à l'époque du combat. */
+  const IMG_BASE = "https://static.wikia.nocookie.net/dragonball/images/";
+  const IMG = {
+    "Son Goku": "9/92/Gok%C3%BB_%28adulte%29.png/revision/latest?cb=20170801234801&path-prefix=fr",
+    "Vegeta": "2/2d/Design_de_Vegeta_%28Broly%2C_le_film%29.png/revision/latest/scale-to-width-down/152?cb=20181202185058&path-prefix=fr",
+    "Son Gohan": "7/7f/Son_Gohan_%28Armure_de_Combat%29_%28Saga_de_Cell%29_%28Artwork%29.png/revision/latest/scale-to-width-down/400?cb=20241207235104&path-prefix=fr",
+    "Ma Junior": "b/b1/Piccolo_%28Artwork_DBS_Broly%29.png/revision/latest/scale-to-width-down/400?cb=20181202182035&path-prefix=fr",
+    "Piccolo Daimao": "e/e3/Old_Piccolo.png/revision/latest/scale-to-width-down/227?cb=20200917104920&path-prefix=fr",
+    "Krilin": "9/94/Kid_Krilin_-_DB_Training_with_Mutenroshi.png/revision/latest/scale-to-width-down/375?cb=20170811004526&path-prefix=fr",
+    "Yamcha": "b/bb/Yamcha_saga23%C3%A8metenkaishibudokai.png/revision/latest/scale-to-width-down/400?cb=20180127133857&path-prefix=fr",
+    "Ten Shin Han": "3/30/Dragon_Ball_Ten_Shin_Han.png/revision/latest/scale-to-width-down/400?cb=20170905192849&path-prefix=fr",
+    "Jackie Chun": "5/59/Jackie_chun_master_roshi_render_by_tattydesigns-d59kcpn.png/revision/latest/scale-to-width-down/295?cb=20171219120814&path-prefix=fr",
+    "Kame Sennin": "a/a2/Master_Roshi_Anime.jpg/revision/latest?cb=20170731182653&path-prefix=fr",
+    "Nam": "2/27/Namm.png/revision/latest/scale-to-width-down/145?cb=20171219115737&path-prefix=fr",
+    "Bacterian": "5/5f/Bacterie.jpg/revision/latest?cb=20150601235433&path-prefix=fr",
+    "Giran": "d/d3/Girann.png/revision/latest/scale-to-width-down/400?cb=20171219120238&path-prefix=fr",
+    "Chichi": "9/9a/Chi-jeune_femme.png/revision/latest/scale-to-width-down/400?cb=20170910190347&path-prefix=fr",
+    "Tao Pai Pai": "3/3c/Tao_Pai_Pai_Trans.png/revision/latest/scale-to-width-down/141?cb=20170924172913&path-prefix=fr",
+    "Shen": "9/94/Shen_Artwork.png/revision/latest/scale-to-width-down/315?cb=20171221193915&path-prefix=fr",
+    "Tambourine": "a/a7/Pandereta_by_alexiscabo1-d9a2e4u.png/revision/latest/scale-to-width-down/350?cb=20171217111507&path-prefix=fr",
+    "Raditz": "4/43/Raditz_HD.png/revision/latest/scale-to-width-down/223?cb=20170917203731&path-prefix=fr",
+    "Nappa": "c/c1/Nappa.png/revision/latest/scale-to-width-down/400?cb=20150704144819&path-prefix=fr",
+    "Dodoria": "f/f8/F3e828092eb76962d68504ca5f626b29.png/revision/latest/scale-to-width-down/300?cb=20170901150933&path-prefix=fr",
+    "Zabon": "b/b1/Zarbon05.png/revision/latest/scale-to-width-down/355?cb=20170901144259&path-prefix=fr",
+    "Kiwi": "1/1e/Kiwi_Trans.png/revision/latest/scale-to-width-down/228?cb=20171217203215&path-prefix=fr",
+    "Reacum": "c/c5/Reacum2.png/revision/latest/scale-to-width-down/241?cb=20170728160724&path-prefix=fr",
+    "Barta": "7/73/Burta.png/revision/latest/scale-to-width-down/236?cb=20170728155159&path-prefix=fr",
+    "Guldo": "7/7a/Ghourd2.png/revision/latest/scale-to-width-down/339?cb=20170728160056&path-prefix=fr",
+    "Freezer": "0/06/FreezerFinal.png/revision/latest/scale-to-width-down/400?cb=20150608000800&path-prefix=fr",
+    "Trunks (du futur)": "6/65/Trunks_du_Futur_%28DBS%29.png/revision/latest/scale-to-width-down/156?cb=20170505142443&path-prefix=fr",
+    "C-19": "2/21/E48e4b12345b6074850706bcc048f14ecad5da69_hq.jpg/revision/latest/scale-to-width-down/288?cb=20170813152740&path-prefix=fr",
+    "C-18": "d/d3/N%C2%B018_%28Super_Hero%29_%28Artwork%29.png/revision/latest/scale-to-width-down/103?cb=20220307172346&path-prefix=fr",
+    "Cell": "9/94/Cell_%28Forme_parfaite%29.png/revision/latest/scale-to-width-down/400?cb=20190217200359&path-prefix=fr",
+    "Mr Satan": "d/d1/Mr_Satan_Artwork.png/revision/latest/scale-to-width-down/300?cb=20170904190549&path-prefix=fr",
+    "Trunks": "a/a6/Trunks_%28enfant%29.png/revision/latest?cb=20200524152634&path-prefix=fr",
+    "Son Goten": "3/31/Son_Goten_%28Artwork%29.png/revision/latest?cb=20170725141846&path-prefix=fr",
+    "Majin Boo": "3/3f/Majin_Boo_gros_%28artwork_Dokkan%29.png/revision/latest/scale-to-width-down/301?cb=20201119110926&path-prefix=fr",
+    "Majin Boo (forme originelle)": "6/69/Boo_original_form.png/revision/latest/scale-to-width-down/379?cb=20170710180512&path-prefix=fr",
+    "Dabra": "3/39/Dabra.png/revision/latest/scale-to-width-down/235?cb=20170913211826&path-prefix=fr",
+    "Pui Pui": "0/07/Puipui.png/revision/latest/scale-to-width-down/357?cb=20130527175529&path-prefix=fr",
+    "Yakon": "0/06/Yakon.jpg/revision/latest/scale-to-width-down/400?cb=20130527191105&path-prefix=fr",
+    "Beerus": "9/93/Beerus-original-design.png/revision/latest/scale-to-width-down/177?cb=20170609222229&path-prefix=fr",
+    "Botamo": "5/57/Botamo2.png/revision/latest/scale-to-width-down/307?cb=20170609201809&path-prefix=fr",
+    "Frost": "c/c8/Frost2.png/revision/latest/scale-to-width-down/242?cb=20170609201913&path-prefix=fr",
+    "Cabba": "d/d0/Cabba.png/revision/latest/scale-to-width-down/129?cb=20170609202112&path-prefix=fr",
+    "Hit": "c/cd/Hit5.png/revision/latest/scale-to-width-down/133?cb=20170609205039&path-prefix=fr",
+    "Magetta": "0/06/Dbs_magetta.png/revision/latest/scale-to-width-down/358?cb=20171016222739&path-prefix=fr",
+    "Toppo": "4/4e/Toppo.png/revision/latest/scale-to-width-down/389?cb=20170217142925&path-prefix=fr",
+    "Jiren": "9/9c/Jiren.png/revision/latest/scale-to-width-down/192?cb=20170414155641&path-prefix=fr",
+    "Kefla": "e/ec/Kafla_Render.png/revision/latest/scale-to-width-down/154?cb=20171116195503&path-prefix=fr",
+    "Cell Max": "d/da/Cell_Max_%28Artwork%29.png/revision/latest/scale-to-width-down/400?cb=20220820151139&path-prefix=fr",
+    "Moro": "a/a2/Moro_artwork.png/revision/latest?cb=20200411161257&path-prefix=fr",
+    "Son Goku#DB": "d/d3/KidGokuBlueGi.png/revision/latest/scale-to-width-down/400?cb=20230530080853&path-prefix=fr",
+    "Son Goku#ado": "d/d1/Gok%C3%BB_%28ado%29.png/revision/latest?cb=20170801235000&path-prefix=fr",
+    "Freezer (cyborg)": "d/d7/MechaFreezer.png/revision/latest/scale-to-width-down/400?cb=20150608002803&path-prefix=fr",
+    "Majin Vegeta": "3/3c/Majin_Vegeta.png/revision/latest/scale-to-width-down/400?cb=20210915154240&path-prefix=fr",
+    "Son Gohan#SH": "6/6f/Ultimate_Son_Gohan_%28Super_Hero%29_%28Artwork%29.png/revision/latest/scale-to-width-down/400?cb=20211218162554&path-prefix=fr",
+    "Vegeta#Z": "c/c0/Vegeta_frieza_saga.png/revision/latest/scale-to-width-down/400?cb=20170802014227&path-prefix=fr",
+    "Tao Pai Pai (cyborg)": "0/0f/Tao_Pai_Pai_dans_Z.png/revision/latest/scale-to-width-down/400?cb=20150702195241&path-prefix=fr",
+    "Krilin#Z": "3/3f/Kuririn_%28Saga_de_Freezer%29_%28Artwork_02%29.png/revision/latest/scale-to-width-down/400?cb=20211120140444&path-prefix=fr"
+  };
+
   /* ---------- Combats canon (vainqueur = w) ----------
-     t = tier (1 incontournables, 2 fans, 3 pointus) ; c = contexte ; s = saga ; r = récit */
+     t = tier (1 incontournables, 2 fans, 3 pointus) ; c = contexte ; s = série ; r = récit
+     u = 1 : match surprise (le favori — héros ou légende — a perdu). */
   const FIGHTS = [
     // ===== Dragon Ball =====
     { a: "Son Goku", b: "Jackie Chun", w: "Jackie Chun", t: 1, s: "Dragon Ball", c: "Finale du 21e Tenkaichi Budokai",
@@ -141,6 +208,15 @@
       r: "Maîtrisant enfin l'Ultra Instinct, Goku met un terme aux ravages du sorcier mangeur de planètes." }
   ];
 
+  const UPSETS = new Set([
+    "Finale du 21e Tenkaichi Budokai", "Finale du 22e Tenkaichi Budokai", "Premier duel — Saga du Ruban Rouge",
+    "Premier affrontement — Saga Saiyan", "Saga Battle of Gods"
+  ]);
+  const UPSET_PAIRS = [["Kame Sennin", "Piccolo Daimao"], ["Vegeta", "C-18"], ["Vegeta", "Hit"], ["Yamcha", "Shen"]];
+  FIGHTS.forEach(f => {
+    f.u = UPSETS.has(f.c) || UPSET_PAIRS.some(([x, y]) => f.a === x && f.b === y);
+  });
+
   const TABLEAUX = [
     { name: "Tableau des Novices", tier: 1, mult: 1 },
     { name: "Tableau des Maîtres", tier: 2, mult: 2 },
@@ -148,7 +224,9 @@
   ];
   const ROUNDS = ["QUART", "QUART", "QUART", "QUART", "DEMI", "DEMI", "FINALE"];
   const ROUND_MULT = [1, 1, 1, 1, 1.5, 1.5, 2];
-  const MAX_HEARTS = 3;
+  const KI_START = 10;
+  const KI_GAUGE = 20;          // affichage de la jauge
+  const MATCH_TIME = 10;        // secondes par match
 
   const CHEERS_OK = [
     "Quel flair ! Le public est debout !",
@@ -163,6 +241,10 @@
     "Aïe ! Le destin en a décidé autrement !",
     "Raté ! Même Mr Satan aurait hésité !"
   ];
+  const CHEERS_TIME = [
+    "Trop tard ! L'arbitre a déjà levé le bras !",
+    "Le gong a sonné sans vous ! Il faut être plus vif que ça !"
+  ];
 
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
   const fmt = n => Math.round(n).toLocaleString("fr-FR");
@@ -170,46 +252,83 @@
   const look = name => F[name] || ["🥋", "#ff8a00"];
   const short = name => name.replace(/ \(.*\)$/, "").replace(/^Son /, "");
 
+  /* Portrait adapté à l'époque du combat */
+  function imgFor(name, f) {
+    let key = name;
+    const db = f.s === "Dragon Ball", z = f.s === "Dragon Ball Z";
+    if (name === "Son Goku") key = db ? (/23e/.test(f.c) ? "Son Goku#ado" : "Son Goku#DB") : "Son Goku";
+    else if (name === "Krilin" && !db) key = "Krilin#Z";
+    else if (name === "Vegeta" && z) key = "Vegeta#Z";
+    else if (name === "Son Gohan" && /Super Hero/.test(f.c)) key = "Son Gohan#SH";
+    const path = IMG[key] || IMG[name];
+    return path ? IMG_BASE + path : "";
+  }
+
   (window.QUIZ_GAMES = window.QUIZ_GAMES || []).push({
     id: "budokai",
     order: 4,
     icon: "🥋",
     color: "#e5484d",
-    small: "QUI L'EMPORTE ? • TOURNOI",
+    small: "QUI L'EMPORTE ? • MISES",
     title: "TENKAICHI BUDOKAI",
-    tagline: "Pronostique les vrais combats du manga\u00a0!",
-    objective: "Désigne le vainqueur canon de chaque combat. 3 tableaux à remporter, 3 cœurs, une erreur = un cœur en moins.",
+    tagline: "Mise ton Ki sur les vrais combats du manga !",
+    objective: "Mise 1 à 3 Ki sur le vainqueur canon en 10 s : juste, ta mise est doublée ; faux, tu la perds. 0 Ki = éliminé !",
     fights: FIGHTS,
 
     start(ctx) {
       const root = ctx.root;
       const S = {
-        tab: 0, idx: 0, hearts: MAX_HEARTS, score: 0, streak: 0, best: 0,
-        right: 0, played: 0, tabErrors: 0, bracket: [], phase: "intro", choice: null
+        tab: 0, idx: 0, ki: KI_START, bet: 1, score: 0, streak: 0, best: 0, right: 0, played: 0,
+        surprises: 0, tabErrors: 0, bracket: [], phase: "intro", left: MATCH_TIME, t0: 0, timer: null
       };
       const pool = {};
       [1, 2, 3].forEach(t => { pool[t] = ctx.shuffle(FIGHTS.filter(f => f.t === t).slice()); });
 
+      /* Tableau : 7 combats du niveau, dont au plus 1 match surprise (s'il en reste) */
       function buildBracket() {
-        const tier = TABLEAUX[S.tab].tier;
-        S.bracket = pool[tier].splice(0, 7).map(f => {
+        const p = pool[TABLEAUX[S.tab].tier];
+        const surpriseIdx = p.findIndex(f => f.u);
+        let chosen = [];
+        if (surpriseIdx >= 0) chosen.push(p.splice(surpriseIdx, 1)[0]);
+        for (let i = p.length - 1; i >= 0 && chosen.length < 7; i--) {
+          if (!p[i].u) chosen.push(p.splice(i, 1)[0]);
+        }
+        while (chosen.length < 7 && p.length) chosen.push(p.pop());
+        chosen = ctx.shuffle(chosen);
+        S.bracket = chosen.map(f => {
           const flip = Math.random() < 0.5;
           return { f, left: flip ? f.b : f.a, right: flip ? f.a : f.b, state: "todo" };
         });
         S.idx = 0; S.tabErrors = 0;
+        // Préchargement discret des portraits du tableau
+        S.bracket.forEach(m => [m.left, m.right].forEach(n => {
+          const src = imgFor(n, m.f); if (!src) return;
+          const im = new Image(); im.referrerPolicy = "origin"; im.src = src;
+        }));
       }
 
-      function heartsTxt() { return "♥".repeat(S.hearts) + "♡".repeat(MAX_HEARTS - S.hearts); }
       function hud() {
         const label = S.phase === "intro" ? "TENKAICHI BUDOKAI"
-          : "TABLEAU " + (S.tab + 1) + "/3 • " + (ROUNDS[Math.min(S.idx, 6)]);
-        ctx.hud({ label, score: fmt(S.score) + " POINTS", timer: heartsTxt(), progress: S.played / 21 });
+          : "TABLEAU " + (S.tab + 1) + "/3 • " + ROUNDS[Math.min(S.idx, 6)];
+        ctx.hud({
+          label, score: fmt(S.score) + " POINTS",
+          timer: S.phase === "pick" ? Math.ceil(S.left) + "s" : "KI " + S.ki,
+          progress: S.played / 21
+        });
       }
 
       /* ---------- Rendu ---------- */
       function medal(name, big) {
         const [emo, col] = look(name);
         return '<span class="budokai-medal' + (big ? " big" : "") + '" style="--fc:' + col + '" aria-hidden="true">' + emo + "</span>";
+      }
+      function portrait(name, f) {
+        const src = imgFor(name, f);
+        const [emo, col] = look(name);
+        return '<span class="budokai-portrait' + (src ? "" : " noimg") + '" style="--fc:' + col + '">' +
+          '<span class="budokai-fallback" aria-hidden="true">' + emo + "</span>" +
+          (src ? '<img src="' + esc(src) + '" alt="' + esc(name) + '" referrerpolicy="origin" decoding="async" draggable="false">' : "") +
+          "</span>";
       }
 
       function bracketHTML() {
@@ -222,7 +341,7 @@
           } else if (m.state === "todo") {
             body = '<span class="budokai-node-vs">' + esc(short(m.left)) + " <i>vs</i> " + esc(short(m.right)) + "</span>";
           } else {
-            body = '<span class="budokai-node-win">' + (m.state === "ok" ? "✓ " : "✗ ") + esc(short(m.f.w)) + "</span>";
+            body = '<span class="budokai-node-win">' + (m.state === "ok" ? "✓ " : "✗ ") + (m.f.u ? "⚡" : "") + esc(short(m.f.w)) + "</span>";
           }
           return '<div class="' + cls + '" data-i="' + i + '"><small>' + (i < 4 ? "Q" + (i + 1) : i < 6 ? "D" + (i - 3) : "FINALE") + "</small>" + body + "</div>";
         };
@@ -235,10 +354,11 @@
       }
 
       function topHTML() {
-        const hearts = Array.from({ length: MAX_HEARTS }, (_, i) =>
-          '<span class="budokai-heart' + (i < S.hearts ? "" : " lost") + '">' + (i < S.hearts ? "❤️" : "🖤") + "</span>").join("");
+        const pct = Math.min(1, S.ki / KI_GAUGE) * 100;
         return '<div class="budokai-top"><div class="budokai-tabname"><small>TABLEAU ' + (S.tab + 1) + "/3</small><b>" +
-          esc(TABLEAUX[S.tab].name) + '</b></div><div class="budokai-hearts" aria-label="' + S.hearts + ' cœurs restants">' + hearts + "</div></div>";
+          esc(TABLEAUX[S.tab].name) + "</b></div>" +
+          '<div class="budokai-ki' + (S.ki <= 3 ? " low" : "") + '" aria-label="' + S.ki + ' points de Ki"><span class="budokai-ki-label">KI</span>' +
+          '<span class="budokai-ki-bar"><i style="width:' + pct + '%"></i></span><b>' + S.ki + "</b></div></div>";
       }
 
       function renderIntro() {
@@ -249,12 +369,13 @@
           '<div class="budokai-arena intro" aria-hidden="true"><div class="budokai-tiles"></div>' +
           '<div class="budokai-intro-duel">' + medal("Son Goku", true) + '<span class="budokai-vs-mini">VS</span>' + medal("Ten Shin Han", true) + "</div></div>" +
           '<ul class="budokai-rules">' +
-          "<li><b>🥊</b><span>Chaque match est un <em>vrai combat</em> de Dragon Ball, Z ou Super.</span></li>" +
-          "<li><b>🎯</b><span>Désigne le <em>vainqueur canon</em> : quarts, demies, finale.</span></li>" +
-          "<li><b>🏆</b><span>Remporte les <em>3 tableaux</em> (Novices, Maîtres, Dieux) pour gagner le tournoi.</span></li>" +
-          "<li><b>❤️</b><span>3 cœurs : une erreur, un cœur en moins. Un tableau parfait rapporte un bonus.</span></li>" +
+          "<li><b>🥊</b><span>Chaque match est un <em>vrai combat</em> de Dragon Ball, Z ou Super : désigne le <em>vainqueur canon</em>.</span></li>" +
+          "<li><b>🔥</b><span>Mise <em>1, 2 ou 3 Ki</em> sur ton pronostic. Juste : ta mise est <em>doublée</em>. Faux : tu la <em>perds</em>. Tu pars avec 10 Ki ; à 0, éliminé !</span></li>" +
+          "<li><b>⏱️</b><span><em>10 secondes</em> par match. Plus tu es rapide, plus le bonus de points grimpe.</span></li>" +
+          "<li><b>⚡</b><span>Méfie-toi des <em>matchs surprise</em> : dans chaque tableau, un favori a mordu la poussière. Les flairer double tes gains de Ki et de points !</span></li>" +
+          "<li><b>🏆</b><span>Remporte les <em>3 tableaux</em> (Novices, Maîtres, Dieux) pour devenir champion.</span></li>" +
           "</ul>" +
-          '<p class="budokai-keys">Clavier : ← / → (ou 1 / 2) pour choisir, Entrée pour continuer.</p>' +
+          '<p class="budokai-keys">Clavier : ← / → pour choisir, 1 / 2 / 3 ou ↑ / ↓ pour miser, Entrée pour continuer.</p>' +
           '<button class="primary-btn budokai-go" type="button">C\'EST PARTI !</button>' +
           "</section></div>";
         root.querySelector(".budokai-go").addEventListener("click", startTableau);
@@ -262,69 +383,132 @@
 
       function startTableau() {
         buildBracket();
-        S.phase = "pick"; renderMatch();
+        renderMatch();
+      }
+
+      function betHTML() {
+        return '<div class="budokai-bet" role="group" aria-label="Mise en Ki"><span>MISE</span>' +
+          [1, 2, 3].map(v => '<button type="button" class="budokai-chip' + (v === S.bet ? " on" : "") + '" data-bet="' + v + '"' +
+            (v > S.ki ? " disabled" : "") + ' aria-pressed="' + (v === S.bet) + '">' + v + " <small>KI</small></button>").join("") +
+          '<em class="budokai-bet-hint">juste : <b>+' + S.bet + " Ki</b> • faux : <b class=\"neg\">−" + S.bet + " Ki</b></em></div>";
+      }
+      function setBet(v) {
+        if (S.phase !== "pick" || v < 1 || v > 3 || v > S.ki) return;
+        S.bet = v;
+        const box = root.querySelector(".budokai-bet");
+        if (box) { box.outerHTML = betHTML(); bindBet(); }
+      }
+      function bindBet() {
+        root.querySelectorAll(".budokai-chip").forEach(c => c.addEventListener("click", () => setBet(+c.dataset.bet)));
       }
 
       function renderMatch() {
         const m = S.bracket[S.idx];
-        S.phase = "pick"; S.choice = null; hud();
+        S.phase = "pick"; S.left = MATCH_TIME; S.bet = Math.max(1, Math.min(S.bet, 3, S.ki));
         const fighter = (name, side) =>
           '<button class="budokai-fighter ' + side + '" type="button" data-name="' + esc(name) + '">' +
-          medal(name, true) + '<span class="budokai-fname">' + esc(name) + "</span>" +
-          '<span class="budokai-key">' + (side === "left" ? "← 1" : "2 →") + "</span></button>";
+          portrait(name, m.f) + '<span class="budokai-fname">' + esc(name) + "</span>" +
+          '<span class="budokai-key" aria-hidden="true">' + (side === "left" ? "←" : "→") + "</span></button>";
         root.innerHTML =
           '<div class="budokai-wrap">' + topHTML() + bracketHTML() +
           '<section class="budokai-arena"><div class="budokai-tiles" aria-hidden="true"></div>' +
           '<div class="budokai-card">' +
           '<div class="budokai-context"><span class="budokai-round">' + (S.idx === 6 ? "🏆 FINALE" : ROUNDS[S.idx] + (S.idx < 4 ? " DE FINALE" : "-FINALE")) + "</span>" +
           "<b>" + esc(m.f.c) + "</b><small>" + esc(m.f.s) + "</small></div>" +
+          '<div class="budokai-clock" aria-hidden="true"><i></i><span>10</span></div>' +
+          '<div class="budokai-duel">' + fighter(m.left, "left") +
+          '<span class="budokai-vs" aria-hidden="true"><span>VS</span></span>' + fighter(m.right, "right") + "</div>" +
           '<p class="budokai-ask">Qui l\'emporte ?</p>' +
-          '<div class="budokai-duel">' + fighter(m.left, "left") + '<span class="budokai-vs" aria-hidden="true">VS</span>' + fighter(m.right, "right") + "</div>" +
+          betHTML() +
           '<div class="budokai-ref" aria-live="polite"></div>' +
           "</div></section></div>";
+        root.querySelectorAll(".budokai-portrait img").forEach(img => {
+          const bad = () => img.parentNode && img.parentNode.classList.add("noimg");
+          img.addEventListener("error", bad);
+          if (img.complete && !img.naturalWidth) bad();
+        });
         root.querySelectorAll(".budokai-fighter").forEach(btn =>
           btn.addEventListener("click", () => choose(btn.dataset.name)));
+        bindBet();
         if (!ctx.reducedMotion) root.querySelector(".budokai-card").classList.add("enter");
+        startClock();
+        hud();
       }
+
+      function startClock() {
+        S.t0 = Date.now();
+        const clock = root.querySelector(".budokai-clock");
+        const bar = clock.querySelector("i"), txt = clock.querySelector("span");
+        S.timer = ctx.setInterval(() => {
+          if (S.phase !== "pick") return;
+          S.left = Math.max(0, MATCH_TIME - (Date.now() - S.t0) / 1000);
+          bar.style.width = (S.left / MATCH_TIME) * 100 + "%";
+          txt.textContent = Math.ceil(S.left);
+          clock.classList.toggle("hurry", S.left <= 3);
+          hud();
+          if (S.left <= 0) choose(null);
+        }, 100);
+      }
+      function stopClock() { if (S.timer) { clearInterval(S.timer); S.timer = null; } }
 
       function choose(name) {
         if (S.phase !== "pick") return;
+        stopClock();
         const m = S.bracket[S.idx];
-        const ok = name === m.f.w;
-        S.phase = "result"; S.choice = name; S.played++;
+        const timeout = name === null;
+        const ok = !timeout && name === m.f.w;
+        const elapsed = Math.min(MATCH_TIME, (Date.now() - S.t0) / 1000);
+        S.left = Math.max(0, MATCH_TIME - elapsed);
+        S.phase = "result"; S.played++;
         ctx.beep(ok); ctx.recordAnswer(ok);
-        let gain = 0;
+        const bet = S.bet;
+        const mult = TABLEAUX[S.tab].mult;
+        let gain = 0, kiDelta, speed = 0;
         if (ok) {
           S.right++; S.streak++; S.best = Math.max(S.best, S.streak);
-          gain = 100 * TABLEAUX[S.tab].mult * ROUND_MULT[S.idx] + 20 * (S.streak - 1);
+          speed = Math.round(S.left * 10) * mult;
+          gain = 100 * mult * ROUND_MULT[S.idx] * bet + speed + 20 * (S.streak - 1);
+          kiDelta = bet;
+          if (m.f.u) { gain *= 2; kiDelta *= 2; S.surprises++; }
           S.score += gain; m.state = "ok";
         } else {
-          S.streak = 0; S.hearts--; S.tabErrors++; m.state = "ko";
+          S.streak = 0; S.tabErrors++; m.state = "ko";
+          kiDelta = -bet;
         }
+        S.ki = Math.max(0, S.ki + kiDelta);
         hud();
-        // Mise à jour visuelle
+
         root.querySelectorAll(".budokai-fighter").forEach(btn => {
           btn.disabled = true;
-          const isW = btn.dataset.name === m.f.w;
-          btn.classList.add(isW ? "winner" : "loser");
+          btn.classList.add(btn.dataset.name === m.f.w ? "winner" : "loser");
           if (btn.dataset.name === name) btn.classList.add("picked");
         });
+        root.querySelectorAll(".budokai-chip").forEach(c => { c.disabled = true; });
+        const duel = root.querySelector(".budokai-duel");
+        duel.classList.add("done", m.left === m.f.w ? "win-left" : "win-right");
+        if (!ctx.reducedMotion) duel.classList.add("impact");
         const top = root.querySelector(".budokai-top"); if (top) top.outerHTML = topHTML();
         const br = root.querySelector(".budokai-bracket"); if (br) br.outerHTML = bracketHTML();
         const filled = root.querySelector('.budokai-node[data-i="' + S.idx + '"]');
         if (filled && !ctx.reducedMotion) filled.classList.add("pop");
+        const clock = root.querySelector(".budokai-clock"); if (clock) clock.classList.add("stopped");
 
-        const out = S.hearts <= 0;
-        const lastOfTab = S.idx === 6;
-        const btnTxt = out ? "VOIR LE VERDICT" : lastOfTab ? "RÉSULTAT DU TABLEAU" : "MATCH SUIVANT ›";
+        const out = S.ki <= 0;
+        const btnTxt = out ? "VOIR LE VERDICT" : S.idx === 6 ? "RÉSULTAT DU TABLEAU" : "MATCH SUIVANT ›";
         const ref = root.querySelector(".budokai-ref");
-        ref.className = "budokai-ref show " + (ok ? "ok" : "ko");
+        ref.className = "budokai-ref show " + (ok ? "ok" : "ko") + (m.f.u ? " surprise" : "");
+        const verdict = ok
+          ? "✓ " + esc(m.f.u ? "Vous avez flairé le piège ! Gains doublés !" : pick(CHEERS_OK)) +
+            ' <span class="budokai-gain">+' + fmt(gain) + ' pts</span> <span class="budokai-kigain">+' + kiDelta + " Ki</span>" +
+            (speed ? ' <small class="budokai-speed">dont bonus éclair +' + fmt(speed) + "</small>" : "")
+          : "✗ " + esc(timeout ? pick(CHEERS_TIME) : m.f.u ? "Le piège s'est refermé : le favori est tombé !" : pick(CHEERS_KO)) +
+            ' <span class="budokai-kiloss">' + kiDelta + " Ki</span>";
         ref.innerHTML =
+          (m.f.u ? '<div class="budokai-surprise-tag">⚡ MATCH SURPRISE ! Le favori a mordu la poussière !</div>' : "") +
           '<div class="budokai-mic"><span aria-hidden="true">🎙️</span><div><small>L\'ARBITRE</small>' +
           "<b>« Et le vainqueur est… " + esc(m.f.w) + " ! »</b></div></div>" +
           '<p class="budokai-story">' + esc(m.f.r) + "</p>" +
-          '<p class="budokai-verdict">' + (ok ? "✓ " + esc(pick(CHEERS_OK)) + ' <span class="budokai-gain">+' + fmt(gain) + "</span>"
-            : "✗ " + esc(pick(CHEERS_KO)) + " <span>−1 ❤️</span>") + "</p>" +
+          '<p class="budokai-verdict">' + verdict + "</p>" +
           '<button class="primary-btn budokai-next" type="button">' + btnTxt + "</button>";
         const next = ref.querySelector(".budokai-next");
         next.addEventListener("click", advance);
@@ -334,31 +518,35 @@
 
       function advance() {
         if (S.phase !== "result") return;
-        if (S.hearts <= 0) return end(false);
+        if (S.ki <= 0) return end(false);
         if (S.idx === 6) return renderTabDone();
         S.idx++; renderMatch();
-        const card = root.querySelector(".budokai-wrap");
-        if (card && window.innerWidth < 700 && card.scrollIntoView) card.scrollIntoView({ block: "start", behavior: "auto" });
+        const wrap = root.querySelector(".budokai-wrap");
+        if (wrap && window.innerWidth < 700 && wrap.scrollIntoView) wrap.scrollIntoView({ block: "start", behavior: "auto" });
       }
 
       function renderTabDone() {
         S.phase = "tabdone";
         const perfect = S.tabErrors === 0;
         const bonus = perfect ? 250 * TABLEAUX[S.tab].mult : 0;
-        S.score += bonus; hud();
+        S.score += bonus;
+        if (perfect) S.ki += 2;
+        hud();
         const lastTab = S.tab === TABLEAUX.length - 1;
         root.innerHTML =
           '<div class="budokai-wrap">' + topHTML() + bracketHTML() +
           '<section class="budokai-arena"><div class="budokai-tiles" aria-hidden="true"></div><div class="budokai-card budokai-tabdone">' +
           '<span class="budokai-big-emoji" aria-hidden="true">' + (perfect ? "🏆" : "🥋") + "</span>" +
           "<h3>" + esc(TABLEAUX[S.tab].name) + " remporté !</h3>" +
-          "<p>" + (7 - S.tabErrors) + "/7 pronostics justes" + (perfect ? " — <b>tableau parfait, +" + fmt(bonus) + " points !</b>" : ".") + "</p>" +
+          "<p>" + (7 - S.tabErrors) + "/7 pronostics justes" + (perfect ? " — <b>tableau parfait : +" + fmt(bonus) + " points et +2 Ki !</b>" : ".") + "</p>" +
+          "<p>Ki restant : <b>" + S.ki + "</b></p>" +
           (lastTab ? "<p>Le public scande votre nom : il est temps de monter sur le podium !</p>"
             : "<p>Prochain tableau : <b>" + esc(TABLEAUX[S.tab + 1].name) + "</b>. Les combats se corsent…</p>") +
           '<button class="primary-btn budokai-next" type="button">' + (lastTab ? "SOULEVER LE TROPHÉE" : "TABLEAU SUIVANT ›") + "</button>" +
           "</div></section></div>";
         const next = root.querySelector(".budokai-next");
         next.addEventListener("click", () => {
+          if (S.phase !== "tabdone") return;
           if (lastTab) return end(true);
           S.tab++; startTableau();
         });
@@ -367,20 +555,20 @@
 
       function end(won) {
         S.phase = "end";
+        stopClock();
         let bonus = 0;
-        if (won) { bonus = S.hearts * 300; S.score += bonus; }
+        if (won) { bonus = S.ki * 50; S.score += bonus; }
         hud();
         const title = won ? "CHAMPION DU TENKAICHI BUDOKAI !" : "ÉLIMINÉ DU TOURNOI !";
         const message = won
-          ? "Les 3 tableaux remportés avec " + S.hearts + " cœur" + (S.hearts > 1 ? "s" : "") + " restant" + (S.hearts > 1 ? "s" : "") +
-            " (+" + fmt(bonus) + " pts). Même Mr Satan n'ose pas réclamer ta ceinture !"
-          : "Plus de cœurs : sorti au " + TABLEAUX[S.tab].name + " (" + ROUNDS[S.idx].toLowerCase() + "). Retourne t'entraîner chez Kame Sennin et reviens prendre ta revanche !";
+          ? "Les 3 tableaux remportés avec " + S.ki + " Ki en réserve (+" + fmt(bonus) + " pts). Même Mr Satan n'ose pas réclamer ta ceinture !"
+          : "Plus une goutte de Ki : sorti au " + TABLEAUX[S.tab].name + " (" + ROUNDS[S.idx].toLowerCase() + "). Retourne t'entraîner chez Kame Sennin et reviens prendre ta revanche !";
         ctx.finish({
           title, message, score: Math.round(S.score),
           details: [
             { value: S.right + "/" + S.played, label: "PRONOSTICS" },
             { value: (won ? 3 : S.tab) + "/3", label: "TABLEAUX" },
-            { value: String(S.best), label: "MEILLEURE SÉRIE" }
+            { value: String(S.surprises), label: "PIÈGES DÉJOUÉS" }
           ]
         });
       }
@@ -390,8 +578,11 @@
         const k = e.key;
         if (S.phase === "pick") {
           const m = S.bracket[S.idx];
-          if (k === "ArrowLeft" || k === "1") { e.preventDefault(); choose(m.left); }
-          else if (k === "ArrowRight" || k === "2") { e.preventDefault(); choose(m.right); }
+          if (k === "ArrowLeft") { e.preventDefault(); choose(m.left); }
+          else if (k === "ArrowRight") { e.preventDefault(); choose(m.right); }
+          else if (k === "1" || k === "2" || k === "3") { e.preventDefault(); setBet(+k); }
+          else if (k === "ArrowUp") { e.preventDefault(); setBet(S.bet + 1); }
+          else if (k === "ArrowDown") { e.preventDefault(); setBet(S.bet - 1); }
         } else if ((S.phase === "result" || S.phase === "tabdone" || S.phase === "intro") && (k === "Enter" || k === " ")) {
           const btn = root.querySelector(S.phase === "intro" ? ".budokai-go" : ".budokai-next");
           if (btn && document.activeElement !== btn) { e.preventDefault(); btn.click(); }

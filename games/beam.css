@@ -19,7 +19,7 @@
   background:radial-gradient(ellipse at 50% 0,#2b5a86 0,#0e2849 45%,#06142a 75%);box-shadow:0 -6px 30px #3fc3ff22}
 
 /* Étiquettes */
-.arcade-body[data-game="beam"] .beam-tag{position:absolute;top:10px;z-index:5;display:flex;flex-direction:column;line-height:1;padding:6px 10px;border-radius:10px;background:#03122acc;border:1px solid #ffffff22}
+.arcade-body[data-game="beam"] .beam-tag{position:absolute;top:10px;z-index:6;display:flex;flex-direction:column;line-height:1;padding:6px 10px;border-radius:10px;background:#03122acc;border:1px solid #ffffff22}
 .arcade-body[data-game="beam"] .beam-tag b{font-family:var(--manga,Impact,sans-serif);font-weight:400;font-size:20px;letter-spacing:1.2px}
 .arcade-body[data-game="beam"] .beam-tag small{font-size:11px;font-weight:800;letter-spacing:1.4px;margin-top:3px}
 .arcade-body[data-game="beam"] .beam-tag-me{left:10px;border-color:#3fc3ff66}
@@ -152,6 +152,37 @@
 .arcade-body[data-game="beam"] .beam-feedback.ko{color:#ff7a82}
 .arcade-body[data-game="beam"] .beam-feedback b{color:#fff}
 
+
+/* Portrait adverse (wiki) : affiché seulement quand l'image a chargé, sinon orbe emoji */
+.arcade-body[data-game="beam"] .beam-opp-img{display:none;pointer-events:none}
+.arcade-body[data-game="beam"] .beam-opp.beam-has-img{width:22%;min-width:0;aspect-ratio:auto;top:5%;bottom:3%;right:1%;transform:none;display:block}
+.arcade-body[data-game="beam"] .beam-opp.beam-has-img .beam-opp-face{display:none}
+.arcade-body[data-game="beam"] .beam-opp.beam-has-img .beam-opp-img{display:block;position:relative;width:100%;height:100%;object-fit:contain;object-position:50% 100%;
+  filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 10px var(--opp)) drop-shadow(0 8px 10px #000a)}
+.arcade-body[data-game="beam"] .beam-opp.beam-has-img .beam-opp-aura{inset:-6% -30% -4%;border-radius:50% 50% 40% 40%;
+  background:radial-gradient(ellipse 50% 55% at 50% 55%,color-mix(in srgb,var(--opp) 75%,#fff) 0,color-mix(in srgb,var(--opp) 55%,transparent) 40%,transparent 75%);
+  animation:beam-flame .28s ease-in-out infinite alternate}
+.arcade-body[data-game="beam"] .beam-surge .beam-opp.beam-has-img .beam-opp-aura{inset:-14% -50% -6%;animation-duration:.14s}
+.arcade-body[data-game="beam"] .beam-winning .beam-opp.beam-has-img .beam-opp-img{animation:beam-tremble .12s linear infinite}
+.arcade-body[data-game="beam"] .beam-ko-opp .beam-opp.beam-has-img{animation:beam-ko-img .9s ease-out forwards}
+@keyframes beam-flame{from{transform:scale(.95,.97);opacity:.75}to{transform:scale(1.05,1.04);opacity:1}}
+@keyframes beam-ko-img{0%{filter:brightness(3)}60%{opacity:.6}100%{opacity:.2;filter:grayscale(1) brightness(.6);transform:translateX(25%) rotate(18deg) scale(.85)}}
+
+/* Portrait dans l'écran de présentation */
+.arcade-body[data-game="beam"] .beam-vs-pic{position:relative;display:grid;place-items:center;overflow:hidden;pointer-events:none;height:64px;margin:4px auto 2px;font-size:44px}
+.arcade-body[data-game="beam"] .beam-vs-pic img{display:none}
+.arcade-body[data-game="beam"] .beam-vs-pic.beam-has-img{height:clamp(120px,22vw,170px)}
+.arcade-body[data-game="beam"] .beam-vs-pic.beam-has-img span{display:none}
+.arcade-body[data-game="beam"] .beam-vs-pic.beam-has-img img{display:block;height:clamp(120px,22vw,170px);width:auto;max-width:80%;object-fit:contain;
+  filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 14px var(--opp)) drop-shadow(0 6px 8px #000a)}
+.arcade-body[data-game="beam"] .beam-vs-pic::before{content:"";position:absolute;inset:6% 30%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--opp) 60%,transparent),transparent);z-index:-1}
+.arcade-body[data-game="beam"] .beam-hint b{color:var(--yellow,#ffd43b)}
+
+/* 3 choix */
+.arcade-body[data-game="beam"] .beam-choices.beam-n3{grid-template-columns:1fr 1fr 1fr}
+.arcade-body[data-game="beam"] .beam-n3 .beam-choice kbd{right:auto;left:8px}
+.arcade-body[data-game="beam"] .beam-n3 .beam-choice[data-i="2"]:not(:disabled):hover{border-color:#ff8ac4;box-shadow:0 0 16px #ff4fd866}
+
 /* ---------- Animations ---------- */
 @keyframes beam-lines{to{background-position:-48px 0,0 0}}
 @keyframes beam-flow-r{from{background-position:0 0}to{background-position:34px 0}}
@@ -186,6 +217,11 @@
   .arcade-body[data-game="beam"] .beam-console{padding:12px;min-height:250px}
   .arcade-body[data-game="beam"] .beam-choice{min-height:96px;font-size:15px;padding:12px 8px 10px}
   .arcade-body[data-game="beam"] .beam-rules li{font-size:13px}
+  .arcade-body[data-game="beam"] .beam-opp.beam-has-img{width:26%;top:14%;bottom:2%}
+  .arcade-body[data-game="beam"] .beam-choices.beam-n3{grid-template-columns:1fr;gap:8px}
+  .arcade-body[data-game="beam"] .beam-n3 .beam-choice{flex-direction:row;justify-content:flex-start;min-height:58px;padding:10px 12px 10px 44px;text-align:left}
+  .arcade-body[data-game="beam"] .beam-n3 .beam-choice b{display:none}
+  .arcade-body[data-game="beam"] .beam-n3 .beam-choice kbd{top:50%;transform:translateY(-50%);left:10px}
 }
 
 /* ---------- Mouvement réduit ---------- */
